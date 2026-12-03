@@ -1,5 +1,5 @@
 # ==============================================================================
-# Dockerfile: Frontend Web React + Vite (Alpine Multi-Stage con Nginx)
+# Dockerfile: Frontend Web React + Vite (Multi-Stage con Nginx Stable Alpine Slim)
 # ==============================================================================
 
 # Etapa 1: Compilación de estáticos con Vite
@@ -29,8 +29,8 @@ ENV VITE_API_URL=$VITE_API_URL \
 
 RUN npm run build
 
-# Etapa 2: Servidor web ultraligero con Nginx
-FROM nginx:alpine AS runner
+# Etapa 2: Servidor web ultraligero Nginx Stable Alpine Slim (~8 MB comprimidos)
+FROM nginx:stable-alpine-slim AS runner
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /app/dist /usr/share/nginx/html

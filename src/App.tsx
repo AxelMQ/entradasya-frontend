@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/layout/Navbar';
@@ -6,20 +6,30 @@ import Footer from './components/layout/Footer';
 import ProtectedRoute from './components/guards/ProtectedRoute';
 import RoleGuard from './components/guards/RoleGuard';
 
-// Pages
+// Public Pages (eager)
 import BillboardPage from './pages/billboard/BillboardPage';
 import EventDetailPage from './pages/billboard/EventDetailPage';
-import CheckoutPage from './pages/checkout/CheckoutPage';
-import OrderSuccessPage from './pages/checkout/OrderSuccessPage';
-import MyTicketsPage from './pages/client/MyTicketsPage';
-import MyOrdersPage from './pages/client/MyOrdersPage';
-import OrganizerEventsPage from './pages/organizer/OrganizerEventsPage';
-import CreateEventPage from './pages/organizer/CreateEventPage';
-import EditEventPage from './pages/organizer/EditEventPage';
-import EventStatsPage from './pages/organizer/EventStatsPage';
-import CheckinScannerPage from './pages/porter/CheckinScannerPage';
 import LoginPage from './pages/auth/LoginPage';
 import RegisterPage from './pages/auth/RegisterPage';
+
+// Role-specific & Heavy Pages (lazy-loaded code splitting)
+const CheckoutPage = lazy(() => import('./pages/checkout/CheckoutPage'));
+const OrderSuccessPage = lazy(() => import('./pages/checkout/OrderSuccessPage'));
+const MyTicketsPage = lazy(() => import('./pages/client/MyTicketsPage'));
+const MyOrdersPage = lazy(() => import('./pages/client/MyOrdersPage'));
+const OrganizerEventsPage = lazy(() => import('./pages/organizer/OrganizerEventsPage'));
+const CreateEventPage = lazy(() => import('./pages/organizer/CreateEventPage'));
+const EditEventPage = lazy(() => import('./pages/organizer/EditEventPage'));
+const EventStatsPage = lazy(() => import('./pages/organizer/EventStatsPage'));
+const CheckinScannerPage = lazy(() => import('./pages/porter/CheckinScannerPage'));
+
+function PageFallback() {
+  return (
+    <div className="flex items-center justify-center min-h-[50vh] text-sm text-muted-foreground">
+      Cargando...
+    </div>
+  );
+}
 
 export default function App() {
   return (
@@ -29,122 +39,124 @@ export default function App() {
           <Navbar />
 
           <main className="flex-1">
-            <Routes>
-              {/* Public Routes */}
-              <Route path="/" element={<BillboardPage />} />
-              <Route path="/events/:id" element={<EventDetailPage />} />
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/register" element={<RegisterPage />} />
+            <Suspense fallback={<PageFallback />}>
+              <Routes>
+                {/* Public Routes */}
+                <Route path="/" element={<BillboardPage />} />
+                <Route path="/events/:id" element={<EventDetailPage />} />
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
 
-              {/* Protected Routes: Cliente */}
-              <Route
-                path="/checkout/:eventId"
-                element={
-                  <ProtectedRoute>
-                    <RoleGuard allowedRoles={['cliente']}>
-                      <CheckoutPage />
-                    </RoleGuard>
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/orders/confirmation/:orderId"
-                element={
-                  <ProtectedRoute>
-                    <RoleGuard allowedRoles={['cliente']}>
-                      <OrderSuccessPage />
-                    </RoleGuard>
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/orders/:id/success"
-                element={
-                  <ProtectedRoute>
-                    <RoleGuard allowedRoles={['cliente']}>
-                      <OrderSuccessPage />
-                    </RoleGuard>
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/my-tickets"
-                element={
-                  <ProtectedRoute>
-                    <RoleGuard allowedRoles={['cliente']}>
-                      <MyTicketsPage />
-                    </RoleGuard>
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/my-orders"
-                element={
-                  <ProtectedRoute>
-                    <RoleGuard allowedRoles={['cliente']}>
-                      <MyOrdersPage />
-                    </RoleGuard>
-                  </ProtectedRoute>
-                }
-              />
+                {/* Protected Routes: Cliente */}
+                <Route
+                  path="/checkout/:eventId"
+                  element={
+                    <ProtectedRoute>
+                      <RoleGuard allowedRoles={['cliente']}>
+                        <CheckoutPage />
+                      </RoleGuard>
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/orders/confirmation/:orderId"
+                  element={
+                    <ProtectedRoute>
+                      <RoleGuard allowedRoles={['cliente']}>
+                        <OrderSuccessPage />
+                      </RoleGuard>
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/orders/:id/success"
+                  element={
+                    <ProtectedRoute>
+                      <RoleGuard allowedRoles={['cliente']}>
+                        <OrderSuccessPage />
+                      </RoleGuard>
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/my-tickets"
+                  element={
+                    <ProtectedRoute>
+                      <RoleGuard allowedRoles={['cliente']}>
+                        <MyTicketsPage />
+                      </RoleGuard>
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/my-orders"
+                  element={
+                    <ProtectedRoute>
+                      <RoleGuard allowedRoles={['cliente']}>
+                        <MyOrdersPage />
+                      </RoleGuard>
+                    </ProtectedRoute>
+                  }
+                />
 
-              {/* Protected Routes: Organizador */}
-              <Route
-                path="/organizer/events"
-                element={
-                  <ProtectedRoute>
-                    <RoleGuard allowedRoles={['organizador']}>
-                      <OrganizerEventsPage />
-                    </RoleGuard>
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/organizer/events/new"
-                element={
-                  <ProtectedRoute>
-                    <RoleGuard allowedRoles={['organizador']}>
-                      <CreateEventPage />
-                    </RoleGuard>
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/organizer/events/:id/edit"
-                element={
-                  <ProtectedRoute>
-                    <RoleGuard allowedRoles={['organizador']}>
-                      <EditEventPage />
-                    </RoleGuard>
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/organizer/events/:id/stats"
-                element={
-                  <ProtectedRoute>
-                    <RoleGuard allowedRoles={['organizador']}>
-                      <EventStatsPage />
-                    </RoleGuard>
-                  </ProtectedRoute>
-                }
-              />
+                {/* Protected Routes: Organizador */}
+                <Route
+                  path="/organizer/events"
+                  element={
+                    <ProtectedRoute>
+                      <RoleGuard allowedRoles={['organizador']}>
+                        <OrganizerEventsPage />
+                      </RoleGuard>
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/organizer/events/new"
+                  element={
+                    <ProtectedRoute>
+                      <RoleGuard allowedRoles={['organizador']}>
+                        <CreateEventPage />
+                      </RoleGuard>
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/organizer/events/:id/edit"
+                  element={
+                    <ProtectedRoute>
+                      <RoleGuard allowedRoles={['organizador']}>
+                        <EditEventPage />
+                      </RoleGuard>
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/organizer/events/:id/stats"
+                  element={
+                    <ProtectedRoute>
+                      <RoleGuard allowedRoles={['organizador']}>
+                        <EventStatsPage />
+                      </RoleGuard>
+                    </ProtectedRoute>
+                  }
+                />
 
-              {/* Protected Routes: Portero */}
-              <Route
-                path="/checkin"
-                element={
-                  <ProtectedRoute>
-                    <RoleGuard allowedRoles={['portero']}>
-                      <CheckinScannerPage />
-                    </RoleGuard>
-                  </ProtectedRoute>
-                }
-              />
+                {/* Protected Routes: Portero */}
+                <Route
+                  path="/checkin"
+                  element={
+                    <ProtectedRoute>
+                      <RoleGuard allowedRoles={['portero']}>
+                        <CheckinScannerPage />
+                      </RoleGuard>
+                    </ProtectedRoute>
+                  }
+                />
 
-              {/* Fallback route */}
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
+                {/* Fallback route */}
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </Suspense>
           </main>
 
           <Footer />
