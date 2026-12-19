@@ -86,9 +86,9 @@ export const BillboardPage: React.FC = () => {
             <span>Cartelera Oficial EntradasYa 2026</span>
           </div>
 
-          <h1 className="text-4xl sm:text-6xl font-extrabold text-white tracking-tight mb-4">
+          <h1 className="text-4xl sm:text-6xl font-extrabold text-foreground tracking-tight mb-4">
             Los mejores eventos en vivo,<br />
-            <span className="bg-gradient-to-r from-brand-light via-indigo-300 to-white bg-clip-text text-transparent">
+            <span className="text-brand">
               a un clic de distancia.
             </span>
           </h1>
@@ -105,12 +105,12 @@ export const BillboardPage: React.FC = () => {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Buscar por artista, evento o recinto..."
-                className="w-full pl-12 pr-4 py-3.5 bg-card/90 backdrop-blur-md border border-card-border rounded-2xl text-white placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent shadow-xl transition-all"
+                className="w-full pl-12 pr-4 py-3.5 bg-card/90 backdrop-blur-md border border-card-border rounded-2xl text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent shadow-xl transition-all"
               />
               {searchTerm && (
                 <button
                   onClick={() => setSearchTerm('')}
-                  className="absolute right-4 text-xs font-semibold text-muted-foreground hover:text-white"
+                  className="absolute right-4 text-xs font-semibold text-muted-foreground hover:text-foreground"
                 >
                   Limpiar
                 </button>
@@ -124,12 +124,12 @@ export const BillboardPage: React.FC = () => {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h2 className="text-2xl font-bold text-white tracking-tight">Próximos Espectáculos</h2>
+            <h2 className="text-2xl font-bold text-foreground tracking-tight">Próximos Espectáculos</h2>
             <p className="text-sm text-muted-foreground">Explora eventos disponibles y asegura tu lugar</p>
           </div>
           <button
             onClick={loadEvents}
-            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 bg-card border border-card-border hover:text-white hover:bg-surface-elevated transition-colors"
+            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-muted-foreground bg-card border border-card-border hover:text-foreground hover:bg-surface-elevated transition-colors"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             <span>Actualizar</span>
@@ -152,14 +152,14 @@ export const BillboardPage: React.FC = () => {
                 key={i}
                 className="bg-card border border-card-border rounded-2xl overflow-hidden animate-pulse flex flex-col h-96"
               >
-                <div className="h-48 bg-slate-800" />
+                <div className="h-48 bg-surface-sunken" />
                 <div className="p-5 flex-1 flex flex-col justify-between">
                   <div className="space-y-3">
-                    <div className="h-5 bg-slate-800 rounded w-3/4" />
-                    <div className="h-4 bg-slate-800 rounded w-1/2" />
-                    <div className="h-4 bg-slate-800 rounded w-2/3" />
+                    <div className="h-5 bg-surface-sunken rounded w-3/4" />
+                    <div className="h-4 bg-surface-sunken rounded w-1/2" />
+                    <div className="h-4 bg-surface-sunken rounded w-2/3" />
                   </div>
-                  <div className="h-10 bg-slate-800 rounded-xl mt-4" />
+                  <div className="h-10 bg-surface-sunken rounded-xl mt-4" />
                 </div>
               </div>
             ))}
@@ -172,7 +172,7 @@ export const BillboardPage: React.FC = () => {
             <div className="w-16 h-16 bg-surface-elevated text-muted-foreground rounded-2xl flex items-center justify-center mx-auto mb-4">
               <Calendar className="w-8 h-8 text-brand-light" />
             </div>
-            <h3 className="text-xl font-bold text-white mb-2">No se encontraron eventos</h3>
+            <h3 className="text-xl font-bold text-foreground mb-2">No se encontraron eventos</h3>
             <p className="text-sm text-muted-foreground mb-6">
               {searchTerm
                 ? `No hay espectáculos que coincidan con "${searchTerm}".`
@@ -202,7 +202,7 @@ export const BillboardPage: React.FC = () => {
                   className="group bg-card border border-card-border hover:border-brand/50 rounded-2xl overflow-hidden flex flex-col shadow-lg hover:shadow-brand/10 transition-all duration-300 hover:scale-[1.02]"
                 >
                   {/* Poster Image with floating date */}
-                  <div className="relative h-48 sm:h-52 w-full overflow-hidden bg-slate-900">
+                  <div className="relative h-48 sm:h-52 w-full overflow-hidden bg-surface-sunken">
                     <img
                       src={
                         event.image_url ||
@@ -219,7 +219,7 @@ export const BillboardPage: React.FC = () => {
 
                     {/* Floating Date Badge */}
                     <div className="absolute top-3 left-3 bg-background/90 backdrop-blur-md border border-card-border px-2.5 py-1.5 rounded-xl text-center shadow-lg">
-                      <span className="block text-base font-extrabold text-white leading-none">{day}</span>
+                      <span className="block text-base font-extrabold text-foreground leading-none">{day}</span>
                       <span className="block text-[10px] font-bold text-brand-light uppercase tracking-wider">{month}</span>
                     </div>
                   </div>
@@ -227,7 +227,7 @@ export const BillboardPage: React.FC = () => {
                   {/* Card Body */}
                   <div className="p-5 flex-1 flex flex-col justify-between">
                     <div>
-                      <h3 className="text-lg font-bold text-white group-hover:text-brand-light transition-colors line-clamp-2 mb-2">
+                      <h3 className="text-lg font-bold text-foreground group-hover:text-brand-light transition-colors line-clamp-2 mb-2">
                         {event.title}
                       </h3>
 
@@ -247,7 +247,7 @@ export const BillboardPage: React.FC = () => {
                     <div className="pt-4 border-t border-card-border/80 flex items-center justify-between mt-auto">
                       <div>
                         <span className="block text-[11px] text-muted-foreground font-medium">Desde</span>
-                        <span className="text-base font-extrabold text-white">
+                        <span className="text-base font-extrabold text-foreground">
                           BOB {minPrice.toFixed(2)}
                         </span>
                       </div>

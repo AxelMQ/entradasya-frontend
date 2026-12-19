@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-19T00:00:00Z",
+  "title": "Design System: EntradasYa",
+  "extensions": {
+    "colorMeta": {
+      "stage-red": { "role": "primary", "displayName": "Rojo escenario", "canonical": "#D93216" },
+      "spotlight": { "role": "secondary", "displayName": "Amarillo foco", "canonical": "#FFC83D" },
+      "ink": { "role": "neutral", "displayName": "Tinta", "canonical": "#16141B" },
+      "canvas": { "role": "neutral", "displayName": "Lienzo", "canonical": "#F3F4F6" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Título del evento destacado." },
+      "headline": { "displayName": "Headline", "purpose": "Títulos de sección y de página." },
+      "price": { "displayName": "Precio", "purpose": "Precio destacado." }
+    },
+    "shadows": [
+      { "name": "raised", "value": "0 1px 2px rgba(22,20,27,.06), 0 4px 14px rgba(22,20,27,.06)", "purpose": "Tarjetas y paneles en reposo." },
+      { "name": "lifted", "value": "0 2px 4px rgba(22,20,27,.06), 0 16px 40px rgba(22,20,27,.12)", "purpose": "Hover, destacado, menús y modales." }
+    ],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Entradas y elevación de tarjetas." },
+      { "name": "duration-fast", "value": "160ms", "purpose": "Presión de botones y colores." },
+      { "name": "duration-base", "value": "200ms", "purpose": "Elevación de tarjetas." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" }, { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }, { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botón primario", "kind": "button", "refersTo": "button-primary",
+      "description": "Acción principal (comprar). Una por bloque.",
+      "html": "<button class=\"ds-btn-primary\">Comprar entradas</button>",
+      "css": ".ds-btn-primary{height:46px;padding:0 22px;border:0;border-radius:9999px;background:#D93216;color:#fff;font:700 15px Geist,system-ui,sans-serif;cursor:pointer;transition:background .16s,transform .16s}.ds-btn-primary:hover{background:#B9270E}.ds-btn-primary:active{transform:scale(.97)}.ds-btn-primary:focus-visible{outline:2px solid #D93216;outline-offset:2px}"
+    },
+    {
+      "name": "Botón secundario", "kind": "button", "refersTo": "button-secondary",
+      "description": "Acción secundaria sobre foto o superficie.",
+      "html": "<button class=\"ds-btn-secondary\">Ver detalles</button>",
+      "css": ".ds-btn-secondary{height:46px;padding:0 22px;border:1px solid #E3E4E8;border-radius:9999px;background:#fff;color:#16141B;font:700 15px Geist,system-ui,sans-serif;cursor:pointer;transition:transform .16s}.ds-btn-secondary:hover{border-color:#16141B}.ds-btn-secondary:active{transform:scale(.97)}.ds-btn-secondary:focus-visible{outline:2px solid #D93216;outline-offset:2px}"
+    },
+    {
+      "name": "Chips de estado", "kind": "chip", "refersTo": "chip-low-stock",
+      "description": "Destacado, pocos cupos y agotado.",
+      "html": "<span class=\"ds-chip ds-chip-featured\">Destacado</span> <span class=\"ds-chip ds-chip-low\">Pocos cupos</span> <span class=\"ds-chip ds-chip-out\">Agotado</span>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:9999px;font:700 13px Geist,system-ui,sans-serif}.ds-chip-featured{background:#D93216;color:#fff}.ds-chip-low{background:#FFC83D;color:#16141B}.ds-chip-out{background:#ECECEF;color:#55525C}"
+    },
+    {
+      "name": "Tarjeta de evento", "kind": "card", "refersTo": "card-event",
+      "description": "Tarjeta vertical de la fila de próximos eventos.",
+      "html": "<article class=\"ds-card\"><div class=\"ds-card-img\"><div class=\"ds-date\"><b>31</b><span>DIC</span></div></div><div class=\"ds-card-body\"><h3>Los Bunkers — Gira Aniversario</h3><p>Movistar Arena</p><div class=\"ds-foot\"><div><small>Desde</small><b>BOB 26.000</b></div><span class=\"ds-go\">→</span></div></div></article>",
+      "css": ".ds-card{width:244px;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(22,20,27,.06),0 4px 14px rgba(22,20,27,.06);font-family:Geist,system-ui,sans-serif;color:#16141B;transition:transform .2s,box-shadow .2s}.ds-card:hover{transform:translateY(-4px);box-shadow:0 2px 4px rgba(22,20,27,.06),0 16px 40px rgba(22,20,27,.12)}.ds-card-img{position:relative;height:300px;background:#2a2630}.ds-date{position:absolute;left:12px;top:12px;background:#fff;border-radius:12px;padding:6px 10px;text-align:center}.ds-date b{display:block;font:700 22px 'Bricolage Grotesque',sans-serif;line-height:1}.ds-date span{font-size:11px;font-weight:700;color:#D93216}.ds-card-body{padding:14px 16px 16px}.ds-card-body h3{margin:0;font-size:17px;line-height:1.25}.ds-card-body p{margin:6px 0 12px;color:#5D5A66;font-size:14px}.ds-foot{display:flex;justify-content:space-between;align-items:center}.ds-foot small{display:block;font-size:12px;color:#5D5A66}.ds-go{width:38px;height:38px;border-radius:9999px;background:#FFE8E1;color:#D93216;display:grid;place-items:center;font-weight:800}"
+    },
+    {
+      "name": "Input", "kind": "input", "refersTo": "input",
+      "description": "Campo de formulario con label visible.",
+      "html": "<label class=\"ds-field\"><span>Nombre en la tarjeta</span><input class=\"ds-input\" placeholder=\"Como aparece en la tarjeta\"></label>",
+      "css": ".ds-field{display:grid;gap:6px;font:600 13px Geist,system-ui,sans-serif;color:#16141B}.ds-input{height:46px;padding:0 16px;border:1px solid #E3E4E8;border-radius:10px;background:#fff;font:400 15px Geist,system-ui,sans-serif}.ds-input:focus-visible{outline:none;border-color:#D93216;box-shadow:0 0 0 3px #FFE8E1}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Esta noche hay plan",
+    "keyCharacteristics": [
+      "Fotografía de evento a sangre como protagonista, con velo oscuro solo donde hay texto encima.",
+      "Tarjetas blancas que se despegan del lienzo gris por sombra y contraste.",
+      "Un rojo escenario para comprar y destacar; un amarillo foco para la urgencia.",
+      "Títulos en Bricolage Grotesque con tracking negativo; UI en Geist.",
+      "Formas redondeadas generosas: botones píldora, tarjetas de 16px, destacados de 28px."
+    ],
+    "rules": [
+      { "name": "The Stage Light Rule", "body": "El rojo escenario marca la acción o el destacado más importante de la vista; si aparece en más de una acción por bloque, sobra.", "section": "colors" },
+      { "name": "The Urgency Is Yellow Rule", "body": "La escasez («pocos cupos») es amarilla; el rojo nunca se usa para urgencia comercial, porque compite con la compra y se confunde con error.", "section": "colors" },
+      { "name": "The Lift Rule", "body": "Toda tarjeta interactiva sube 4px y pasa de raised a lifted al hover (200ms, ease-out); con prefers-reduced-motion solo cambia la sombra.", "section": "elevation" }
+    ]
+  }
+}

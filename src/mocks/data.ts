@@ -18,7 +18,18 @@ const daysFromNow = (days: number, hour = 21) => {
   return d.toISOString();
 };
 
-const img = (seed: string) => `https://picsum.photos/seed/entradasya-${seed}/1200/675`;
+// Fotos de demostración (Unsplash) acordes a cada tipo de evento; no son reales.
+const PHOTOS: Record<string, string> = {
+  bunkers: '1459749411175-04bf5292ceea',
+  cumbre: '1533174072545-7a4b6ad7a6c3',
+  standup: '1527224857830-43a7acc85260',
+  mahler: '1465847899084-d164df4dedc6',
+  electro: '1514525253161-7a46d19cd819',
+  soda: '1501281668745-f7f57925c3b4',
+  vinilos: '1461360228754-6e81c478b882',
+};
+const img = (seed: string) =>
+  `https://images.unsplash.com/photo-${PHOTOS[seed]}?w=1600&q=75&auto=format&fit=crop`;
 
 export const MOCK_USERS: Record<UserRole, User> = {
   cliente: {

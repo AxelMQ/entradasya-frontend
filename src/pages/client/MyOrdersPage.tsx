@@ -40,7 +40,7 @@ export const MyOrdersPage: React.FC = () => {
     const norm = status.toUpperCase();
     if (norm === 'PAGADA' || norm === 'PAID') {
       return (
-        <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-950 text-emerald-400 border border-emerald-700/50">
+        <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-success-soft text-success border border-success/50">
           Pagada
         </span>
       );
@@ -86,7 +86,7 @@ export const MyOrdersPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 mb-8 border-b border-card-border gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight flex items-center space-x-2">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight flex items-center space-x-2">
             <ShoppingBag className="w-7 h-7 text-brand-light" />
             <span>Mis Compras (Historial de Órdenes)</span>
           </h1>
@@ -97,7 +97,7 @@ export const MyOrdersPage: React.FC = () => {
 
         <button
           onClick={fetchOrders}
-          className="self-start sm:self-auto flex items-center space-x-1.5 px-3.5 py-2 bg-card border border-card-border rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-surface-elevated transition-colors"
+          className="self-start sm:self-auto flex items-center space-x-1.5 px-3.5 py-2 bg-card border border-card-border rounded-xl text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-elevated transition-colors"
         >
           <RefreshCw className="w-4 h-4" />
           <span>Actualizar</span>
@@ -124,7 +124,7 @@ export const MyOrdersPage: React.FC = () => {
           <div className="w-16 h-16 bg-surface-elevated text-brand-light rounded-2xl flex items-center justify-center mx-auto mb-4">
             <ShoppingBag className="w-8 h-8" />
           </div>
-          <h3 className="text-xl font-bold text-white mb-2">No tienes compras registradas</h3>
+          <h3 className="text-xl font-bold text-foreground mb-2">No tienes compras registradas</h3>
           <p className="text-sm text-muted-foreground mb-6">
             Aún no has adquirido entradas para ningún evento. ¡Visita la cartelera de espectáculos!
           </p>
@@ -147,7 +147,7 @@ export const MyOrdersPage: React.FC = () => {
             return (
               <div
                 key={order.order_id}
-                className="bg-card border border-card-border rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-5 hover:border-slate-700 transition-colors"
+                className="bg-card border border-card-border rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-5 hover:border-line transition-colors"
               >
                 {/* Event & Order info */}
                 <div className="space-y-1.5 flex-1">
@@ -155,21 +155,21 @@ export const MyOrdersPage: React.FC = () => {
                     <span className="font-mono text-xs text-muted-foreground">
                       Orden #{order.order_id.slice(0, 8)}...
                     </span>
-                    <span className="flex items-center space-x-1 text-xs text-slate-400">
+                    <span className="flex items-center space-x-1 text-xs text-muted-foreground">
                       <Clock className="w-3.5 h-3.5" />
                       <span>{formatDate(order.created_at)}</span>
                     </span>
                   </div>
 
-                  <h3 className="text-lg font-bold text-white tracking-tight">
+                  <h3 className="text-lg font-bold text-foreground tracking-tight">
                     {order.event_title}
                   </h3>
 
                   <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground pt-0.5">
-                    <span className="px-2 py-0.5 rounded bg-surface-elevated text-slate-300 font-medium">
+                    <span className="px-2 py-0.5 rounded bg-surface-elevated text-muted-foreground font-medium">
                       Sector: {order.sector_name}
                     </span>
-                    <span>Cantidad: <strong className="text-white">{order.quantity}</strong> {order.quantity === 1 ? 'entrada' : 'entradas'}</span>
+                    <span>Cantidad: <strong className="text-foreground">{order.quantity}</strong> {order.quantity === 1 ? 'entrada' : 'entradas'}</span>
                     <span>Precio Unitario: BOB {Number(order.unit_price).toFixed(2)}</span>
                   </div>
                 </div>
@@ -178,7 +178,7 @@ export const MyOrdersPage: React.FC = () => {
                 <div className="flex items-center justify-between md:justify-end md:space-x-8 pt-3 md:pt-0 border-t md:border-t-0 border-card-border">
                   <div className="text-left md:text-right">
                     <span className="block text-xs text-muted-foreground">Monto Total</span>
-                    <span className="text-xl font-extrabold text-white">
+                    <span className="text-xl font-extrabold text-foreground">
                       BOB {Number(order.total_amount).toFixed(2)}
                     </span>
                   </div>

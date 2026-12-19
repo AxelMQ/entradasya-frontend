@@ -53,7 +53,7 @@ export const EventStatsPage: React.FC = () => {
   if (isLoading) {
     return (
       <div className="min-h-[70vh] flex flex-col items-center justify-center space-y-4">
-        <div className="w-12 h-12 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+        <div className="w-12 h-12 border-4 border-success border-t-transparent rounded-full animate-spin" />
         <p className="text-sm text-muted-foreground animate-pulse">Calculando métricas de ventas y aforo...</p>
       </div>
     );
@@ -63,7 +63,7 @@ export const EventStatsPage: React.FC = () => {
     return (
       <div className="max-w-md mx-auto my-20 p-8 bg-card border border-card-border rounded-2xl text-center">
         <AlertCircle className="w-12 h-12 text-danger mx-auto mb-4" />
-        <h2 className="text-xl font-bold text-white mb-2">Evento no encontrado</h2>
+        <h2 className="text-xl font-bold text-foreground mb-2">Evento no encontrado</h2>
         <p className="text-sm text-muted-foreground mb-6">{error || 'No se pudieron recuperar las métricas.'}</p>
         <Link to="/organizer/events" className="px-5 py-2.5 bg-brand text-white text-sm font-semibold rounded-xl">
           Volver a Mis Eventos
@@ -91,7 +91,7 @@ export const EventStatsPage: React.FC = () => {
       <div className="mb-6">
         <Link
           to="/organizer/events"
-          className="inline-flex items-center space-x-1.5 text-xs font-semibold text-muted-foreground hover:text-white transition-colors"
+          className="inline-flex items-center space-x-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
         >
           <ChevronLeft className="w-4 h-4" />
           <span>Volver al Panel del Productor</span>
@@ -104,7 +104,7 @@ export const EventStatsPage: React.FC = () => {
           <span className="text-xs uppercase font-extrabold tracking-wider text-brand-light">
             Dashboard de Rendimiento Financiero
           </span>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mt-1">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight mt-1">
             {event.title}
           </h1>
           <div className="flex items-center space-x-4 text-xs text-muted-foreground mt-2">
@@ -121,7 +121,7 @@ export const EventStatsPage: React.FC = () => {
 
         <button
           onClick={fetchStats}
-          className="self-start sm:self-auto flex items-center space-x-1.5 px-3.5 py-2 bg-card border border-card-border rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-surface-elevated transition-colors"
+          className="self-start sm:self-auto flex items-center space-x-1.5 px-3.5 py-2 bg-card border border-card-border rounded-xl text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-elevated transition-colors"
         >
           <RefreshCw className="w-4 h-4" />
           <span>Actualizar Datos</span>
@@ -136,14 +136,14 @@ export const EventStatsPage: React.FC = () => {
             <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
               Recaudación Total
             </span>
-            <div className="w-10 h-10 rounded-xl bg-emerald-950/60 text-emerald-400 border border-emerald-700/50 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-success-soft/60 text-success border border-success/50 flex items-center justify-center">
               <DollarSign className="w-5 h-5" />
             </div>
           </div>
-          <p className="text-3xl font-extrabold text-white">
+          <p className="text-3xl font-extrabold text-foreground">
             BOB {computedRevenue.toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </p>
-          <span className="text-[11px] text-emerald-400 font-medium mt-1 inline-block">
+          <span className="text-[11px] text-success font-medium mt-1 inline-block">
             Ingresos netos por venta de boletos
           </span>
         </div>
@@ -158,11 +158,11 @@ export const EventStatsPage: React.FC = () => {
               <Ticket className="w-5 h-5" />
             </div>
           </div>
-          <p className="text-3xl font-extrabold text-white">
+          <p className="text-3xl font-extrabold text-foreground">
             {computedSold} <span className="text-lg text-muted-foreground font-normal">/ {totalCapacity}</span>
           </p>
           <div className="mt-3">
-            <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+            <div className="w-full bg-surface-sunken h-2 rounded-full overflow-hidden">
               <div
                 className="bg-brand h-full rounded-full transition-all duration-500"
                 style={{ width: `${Math.min(100, percentOccupancy)}%` }}
@@ -180,11 +180,11 @@ export const EventStatsPage: React.FC = () => {
             <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
               Cupos Disponibles
             </span>
-            <div className="w-10 h-10 rounded-xl bg-surface-elevated text-slate-300 border border-card-border flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-surface-elevated text-muted-foreground border border-card-border flex items-center justify-center">
               <Users className="w-5 h-5" />
             </div>
           </div>
-          <p className="text-3xl font-extrabold text-white">
+          <p className="text-3xl font-extrabold text-foreground">
             {availableSpots}
           </p>
           <span className="text-[11px] text-muted-foreground font-medium mt-1 inline-block">
@@ -198,7 +198,7 @@ export const EventStatsPage: React.FC = () => {
         <div className="flex items-center justify-between border-b border-card-border pb-4">
           <div className="flex items-center space-x-2">
             <PieChart className="w-5 h-5 text-brand-light" />
-            <h2 className="text-lg font-bold text-white">Desglose Detallado por Sector</h2>
+            <h2 className="text-lg font-bold text-foreground">Desglose Detallado por Sector</h2>
           </div>
           <span className="text-xs text-muted-foreground">
             {event.sectors?.length || 0} sectores
@@ -228,16 +228,16 @@ export const EventStatsPage: React.FC = () => {
 
                   return (
                     <tr key={sector.id} className="hover:bg-surface-elevated/30 transition-colors">
-                      <td className="py-4 px-4 font-bold text-white">
+                      <td className="py-4 px-4 font-bold text-foreground">
                         {sector.name}
                       </td>
-                      <td className="py-4 px-4 font-mono text-slate-300">
+                      <td className="py-4 px-4 font-mono text-muted-foreground">
                         BOB {Number(sector.price).toFixed(2)}
                       </td>
-                      <td className="py-4 px-4 text-center text-slate-300">
+                      <td className="py-4 px-4 text-center text-muted-foreground">
                         {sector.capacity}
                       </td>
-                      <td className="py-4 px-4 text-center font-bold text-white">
+                      <td className="py-4 px-4 text-center font-bold text-foreground">
                         {soldCount}
                       </td>
                       <td className="py-4 px-4 text-center text-muted-foreground">
@@ -249,12 +249,12 @@ export const EventStatsPage: React.FC = () => {
                             ? 'bg-danger/20 text-danger'
                             : secPercent >= 50
                             ? 'bg-brand/20 text-brand-light'
-                            : 'bg-surface-elevated text-slate-300'
+                            : 'bg-surface-elevated text-muted-foreground'
                         }`}>
                           {secPercent}%
                         </span>
                       </td>
-                      <td className="py-4 px-4 text-right font-extrabold text-white font-mono">
+                      <td className="py-4 px-4 text-right font-extrabold text-foreground font-mono">
                         BOB {secRevenue.toFixed(2)}
                       </td>
                     </tr>

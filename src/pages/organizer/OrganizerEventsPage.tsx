@@ -81,7 +81,7 @@ export const OrganizerEventsPage: React.FC = () => {
     const s = status.toUpperCase();
     if (s === 'PUBLISHED') {
       return (
-        <span className="inline-flex items-center space-x-1 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-950 text-emerald-400 border border-emerald-700/50">
+        <span className="inline-flex items-center space-x-1 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-success-soft text-success border border-success/50">
           <Globe className="w-3 h-3" />
           <span>Publicado</span>
         </span>
@@ -96,7 +96,7 @@ export const OrganizerEventsPage: React.FC = () => {
       );
     }
     return (
-      <span className="inline-flex items-center space-x-1 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-slate-800 text-slate-300 border border-slate-700">
+      <span className="inline-flex items-center space-x-1 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-surface-sunken text-muted-foreground border border-line">
         <span>Borrador</span>
       </span>
     );
@@ -107,8 +107,8 @@ export const OrganizerEventsPage: React.FC = () => {
       {/* Top Header & Action */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 mb-8 border-b border-card-border gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight flex items-center space-x-2">
-            <Sliders className="w-7 h-7 text-emerald-400" />
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight flex items-center space-x-2">
+            <Sliders className="w-7 h-7 text-success" />
             <span>Panel del Productor: Mis Eventos</span>
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
@@ -119,7 +119,7 @@ export const OrganizerEventsPage: React.FC = () => {
         <div className="flex items-center space-x-3">
           <button
             onClick={fetchOrganizerEvents}
-            className="flex items-center space-x-1.5 px-3.5 py-2 bg-card border border-card-border rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-surface-elevated transition-colors"
+            className="flex items-center space-x-1.5 px-3.5 py-2 bg-card border border-card-border rounded-xl text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-elevated transition-colors"
           >
             <RefreshCw className="w-4 h-4" />
             <span>Actualizar</span>
@@ -151,10 +151,10 @@ export const OrganizerEventsPage: React.FC = () => {
 
       {!isLoading && events.length === 0 && (
         <div className="max-w-md mx-auto my-16 p-8 bg-card border border-card-border rounded-2xl text-center shadow-xl">
-          <div className="w-16 h-16 bg-surface-elevated text-emerald-400 rounded-2xl flex items-center justify-center mx-auto mb-4">
+          <div className="w-16 h-16 bg-surface-elevated text-success rounded-2xl flex items-center justify-center mx-auto mb-4">
             <CalendarPlus className="w-8 h-8" />
           </div>
-          <h3 className="text-xl font-bold text-white mb-2">Aún no has creado eventos</h3>
+          <h3 className="text-xl font-bold text-foreground mb-2">Aún no has creado eventos</h3>
           <p className="text-sm text-muted-foreground mb-6">
             Empieza configurando tu primer show, asignando sectores y aforos para abrir la venta.
           </p>
@@ -179,7 +179,7 @@ export const OrganizerEventsPage: React.FC = () => {
             return (
               <div
                 key={event.id}
-                className="bg-card border border-card-border rounded-2xl p-6 shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-6 hover:border-slate-700 transition-colors"
+                className="bg-card border border-card-border rounded-2xl p-6 shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-6 hover:border-line transition-colors"
               >
                 {/* Event Thumb & Info */}
                 <div className="flex items-start space-x-4 flex-1">
@@ -189,7 +189,7 @@ export const OrganizerEventsPage: React.FC = () => {
                       'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=400&q=80'
                     }
                     alt={event.title}
-                    className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl object-cover bg-slate-800 flex-shrink-0"
+                    className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl object-cover bg-surface-sunken flex-shrink-0"
                   />
                   <div className="space-y-1.5 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
@@ -199,7 +199,7 @@ export const OrganizerEventsPage: React.FC = () => {
                       </span>
                     </div>
 
-                    <h3 className="text-lg font-bold text-white tracking-tight leading-snug">
+                    <h3 className="text-lg font-bold text-foreground tracking-tight leading-snug">
                       {event.title}
                     </h3>
 
@@ -220,11 +220,11 @@ export const OrganizerEventsPage: React.FC = () => {
                 <div className="lg:w-48 space-y-1.5 bg-background/50 p-3 rounded-xl border border-card-border">
                   <div className="flex justify-between text-xs">
                     <span className="text-muted-foreground">Aforo vendido</span>
-                    <span className="font-bold text-white">
+                    <span className="font-bold text-foreground">
                       {sold} / {total} ({percentSold}%)
                     </span>
                   </div>
-                  <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                  <div className="w-full bg-surface-sunken h-2 rounded-full overflow-hidden">
                     <div
                       className="bg-brand h-full rounded-full transition-all duration-500"
                       style={{ width: `${Math.min(100, percentSold)}%` }}
@@ -241,7 +241,7 @@ export const OrganizerEventsPage: React.FC = () => {
                     <button
                       onClick={() => handlePublish(event)}
                       disabled={isUpdating}
-                      className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-bold rounded-xl shadow-md shadow-emerald-600/20 transition-all flex items-center space-x-1.5"
+                      className="px-3.5 py-2 bg-success hover:bg-success-hover disabled:opacity-50 text-white text-xs font-bold rounded-xl shadow-md shadow-success/20 transition-all flex items-center space-x-1.5"
                     >
                       <Globe className="w-3.5 h-3.5" />
                       <span>Publicar</span>
@@ -261,7 +261,7 @@ export const OrganizerEventsPage: React.FC = () => {
 
                   <Link
                     to={`/organizer/events/${event.id}/edit`}
-                    className="p-2 bg-surface-elevated hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl text-xs font-semibold border border-card-border transition-colors"
+                    className="p-2 bg-surface-elevated hover:bg-surface-sunken text-muted-foreground hover:text-foreground rounded-xl text-xs font-semibold border border-card-border transition-colors"
                     title="Editar evento"
                   >
                     <Edit className="w-4 h-4" />
@@ -269,7 +269,7 @@ export const OrganizerEventsPage: React.FC = () => {
 
                   <Link
                     to={`/organizer/events/${event.id}/stats`}
-                    className="inline-flex items-center space-x-1.5 px-3.5 py-2 bg-brand/20 hover:bg-brand/30 border border-brand/40 text-brand-light hover:text-white text-xs font-bold rounded-xl transition-all"
+                    className="inline-flex items-center space-x-1.5 px-3.5 py-2 bg-brand/20 hover:bg-brand/30 border border-brand/40 text-brand-light hover:text-foreground text-xs font-bold rounded-xl transition-all"
                   >
                     <TrendingUp className="w-3.5 h-3.5" />
                     <span>Estadísticas</span>
@@ -278,7 +278,7 @@ export const OrganizerEventsPage: React.FC = () => {
                   <Link
                     to={`/events/${event.id}`}
                     target="_blank"
-                    className="p-2 bg-card hover:bg-surface-elevated text-slate-400 hover:text-white rounded-xl border border-card-border transition-colors"
+                    className="p-2 bg-card hover:bg-surface-elevated text-muted-foreground hover:text-foreground rounded-xl border border-card-border transition-colors"
                     title="Ver vista pública"
                   >
                     <Eye className="w-4 h-4" />

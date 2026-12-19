@@ -93,7 +93,7 @@ export const EditEventPage: React.FC = () => {
       <div className="mb-6">
         <Link
           to="/organizer/events"
-          className="inline-flex items-center space-x-1.5 text-xs font-semibold text-muted-foreground hover:text-white transition-colors"
+          className="inline-flex items-center space-x-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
         >
           <ChevronLeft className="w-4 h-4" />
           <span>Volver a Mis Eventos</span>
@@ -101,8 +101,8 @@ export const EditEventPage: React.FC = () => {
       </div>
 
       <div className="mb-8">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight flex items-center space-x-2">
-          <Edit className="w-7 h-7 text-emerald-400" />
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight flex items-center space-x-2">
+          <Edit className="w-7 h-7 text-success" />
           <span>Editar Información del Evento</span>
         </h1>
         <p className="text-sm text-muted-foreground mt-1">
@@ -120,7 +120,7 @@ export const EditEventPage: React.FC = () => {
       <form onSubmit={handleSubmit} className="bg-card border border-card-border rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl">
         <div className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+            <label className="block text-xs font-semibold text-muted-foreground mb-1.5">
               Título del Evento *
             </label>
             <input
@@ -128,13 +128,13 @@ export const EditEventPage: React.FC = () => {
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full px-4 py-2.5 bg-background border border-card-border rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+              className="w-full px-4 py-2.5 bg-background border border-card-border rounded-xl text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-brand"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+              <label className="block text-xs font-semibold text-muted-foreground mb-1.5">
                 Fecha y Hora del Evento *
               </label>
               <input
@@ -142,12 +142,12 @@ export const EditEventPage: React.FC = () => {
                 required
                 value={eventDate}
                 onChange={(e) => setEventDate(e.target.value)}
-                className="w-full px-4 py-2.5 bg-background border border-card-border rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+                className="w-full px-4 py-2.5 bg-background border border-card-border rounded-xl text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-brand"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+              <label className="block text-xs font-semibold text-muted-foreground mb-1.5">
                 Recinto / Dirección *
               </label>
               <input
@@ -155,32 +155,32 @@ export const EditEventPage: React.FC = () => {
                 required
                 value={venue}
                 onChange={(e) => setVenue(e.target.value)}
-                className="w-full px-4 py-2.5 bg-background border border-card-border rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+                className="w-full px-4 py-2.5 bg-background border border-card-border rounded-xl text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-brand"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+            <label className="block text-xs font-semibold text-muted-foreground mb-1.5">
               URL de Imagen / Afiche
             </label>
             <input
               type="url"
               value={imageUrl}
               onChange={(e) => setImageUrl(e.target.value)}
-              className="w-full px-4 py-2.5 bg-background border border-card-border rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+              className="w-full px-4 py-2.5 bg-background border border-card-border rounded-xl text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-brand"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+            <label className="block text-xs font-semibold text-muted-foreground mb-1.5">
               Descripción del Evento
             </label>
             <textarea
               rows={4}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full px-4 py-2.5 bg-background border border-card-border rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+              className="w-full px-4 py-2.5 bg-background border border-card-border rounded-xl text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-brand"
             />
           </div>
         </div>
@@ -188,7 +188,7 @@ export const EditEventPage: React.FC = () => {
         <div className="pt-4 border-t border-card-border flex justify-end space-x-3">
           <Link
             to="/organizer/events"
-            className="px-5 py-2.5 bg-surface-elevated hover:bg-slate-700 text-slate-300 text-sm font-semibold rounded-xl transition-colors"
+            className="px-5 py-2.5 bg-surface-elevated hover:bg-surface-sunken text-muted-foreground text-sm font-semibold rounded-xl transition-colors"
           >
             Cancelar
           </Link>

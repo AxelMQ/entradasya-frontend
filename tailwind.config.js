@@ -1,48 +1,89 @@
 /** @type {import('tailwindcss').Config} */
+// Tokens de DESIGN.md. Los valores viven como variables CSS en src/index.css
+// (canal RGB) para que Tailwind pueda aplicar opacidad: bg-brand/10, etc.
+const token = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+
 export default {
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
-  darkMode: 'class',
   theme: {
     extend: {
       colors: {
-        background: '#030712',
+        // Lienzo y superficies
+        background: token('canvas'),
+        canvas: token('canvas'),
         card: {
-          DEFAULT: '#0F172A',
-          border: '#1E293B',
+          DEFAULT: token('surface'),
+          border: token('line'),
         },
         surface: {
-          elevated: '#1E293B',
+          DEFAULT: token('surface'),
+          elevated: token('surface-sunken'),
+          sunken: token('surface-sunken'),
         },
-        foreground: '#F8FAFC',
-        'muted-foreground': '#94A3B8',
+        line: token('line'),
+        // Tinta
+        foreground: token('ink'),
+        ink: token('ink'),
+        'muted-foreground': token('ink-muted'),
+        // Rojo escenario (marca)
         brand: {
-          DEFAULT: '#4F46E5',
-          hover: '#6366F1',
-          light: '#818CF8',
-          dark: '#3730A3',
+          DEFAULT: token('brand'),
+          hover: token('brand-deep'),
+          deep: token('brand-deep'),
+          dark: token('brand-deep'),
+          light: token('brand'),
+          soft: token('brand-soft'),
         },
+        // Amarillo foco (escasez)
+        spotlight: {
+          DEFAULT: token('spotlight'),
+          soft: token('spotlight-soft'),
+        },
+        // Estados
         success: {
-          DEFAULT: '#10B981',
-          hover: '#059669',
-          light: '#34D399',
+          DEFAULT: token('success'),
+          hover: token('success-deep'),
+          light: token('success'),
+          soft: token('success-soft'),
         },
         danger: {
-          DEFAULT: '#EF4444',
-          hover: '#DC2626',
-          light: '#F87171',
+          DEFAULT: token('danger'),
+          hover: token('danger-deep'),
+          light: token('danger'),
+          soft: token('danger-soft'),
         },
         warning: {
-          DEFAULT: '#F59E0B',
-          hover: '#D97706',
-          light: '#FBBF24',
+          DEFAULT: token('warning'),
+          hover: token('warning-deep'),
+          light: token('warning'),
+          soft: token('warning-soft'),
+        },
+        'sold-out': {
+          DEFAULT: token('sold-out'),
+          soft: token('sold-out-soft'),
         },
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
-        mono: ['JetBrains Mono', 'Consolas', 'Courier New', 'monospace'],
+        sans: ['Geist', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+        display: ['"Bricolage Grotesque"', 'Geist', 'system-ui', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'Consolas', 'monospace'],
+      },
+      borderRadius: {
+        card: '16px',
+        hero: '28px',
+      },
+      boxShadow: {
+        raised: '0 1px 2px rgb(22 20 27 / 0.06), 0 4px 14px rgb(22 20 27 / 0.06)',
+        lifted: '0 2px 4px rgb(22 20 27 / 0.06), 0 16px 40px rgb(22 20 27 / 0.12)',
+      },
+      maxWidth: {
+        page: '1312px',
+      },
+      transitionTimingFunction: {
+        out: 'cubic-bezier(0.22, 1, 0.36, 1)',
       },
     },
   },

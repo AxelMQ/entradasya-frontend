@@ -57,13 +57,13 @@ export const RegisterPage: React.FC = () => {
         <div className="text-center space-y-2">
           <Link to="/" className="inline-flex items-center space-x-2 group">
             <div className="w-10 h-10 rounded-xl bg-brand flex items-center justify-center shadow-lg shadow-brand/20 group-hover:scale-105 transition-transform">
-              <Ticket className="w-5 h-5 text-white transform -rotate-12" />
+              <Ticket className="w-5 h-5 text-foreground transform -rotate-12" />
             </div>
-            <span className="text-2xl font-black text-white">
+            <span className="text-2xl font-black text-foreground">
               Entradas<span className="text-brand-light">Ya</span>
             </span>
           </Link>
-          <h2 className="text-xl font-bold text-white tracking-tight pt-2">Crear Cuenta de Cliente</h2>
+          <h2 className="text-xl font-bold text-foreground tracking-tight pt-2">Crear Cuenta de Cliente</h2>
           <p className="text-xs text-muted-foreground">
             Regístrate en segundos para asegurar tus entradas a los mejores eventos en vivo.
           </p>
@@ -79,7 +79,7 @@ export const RegisterPage: React.FC = () => {
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+            <label className="block text-xs font-semibold text-muted-foreground mb-1.5">
               Nombre Completo *
             </label>
             <div className="relative">
@@ -89,14 +89,14 @@ export const RegisterPage: React.FC = () => {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Juan Pérez"
-                className="w-full pl-10 pr-4 py-2.5 bg-background border border-card-border rounded-xl text-white text-sm placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-brand"
+                className="w-full pl-10 pr-4 py-2.5 bg-background border border-card-border rounded-xl text-foreground text-sm placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-brand"
               />
               <User className="w-4 h-4 text-muted-foreground absolute left-3.5 top-3 pointer-events-none" />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+            <label className="block text-xs font-semibold text-muted-foreground mb-1.5">
               Correo Electrónico *
             </label>
             <div className="relative">
@@ -106,14 +106,14 @@ export const RegisterPage: React.FC = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="cliente@ejemplo.com"
-                className="w-full pl-10 pr-4 py-2.5 bg-background border border-card-border rounded-xl text-white text-sm placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-brand"
+                className="w-full pl-10 pr-4 py-2.5 bg-background border border-card-border rounded-xl text-foreground text-sm placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-brand"
               />
               <Mail className="w-4 h-4 text-muted-foreground absolute left-3.5 top-3 pointer-events-none" />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+            <label className="block text-xs font-semibold text-muted-foreground mb-1.5">
               Contraseña *
             </label>
             <div className="relative">
@@ -123,7 +123,7 @@ export const RegisterPage: React.FC = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Mínimo 8 caracteres"
-                className="w-full pl-10 pr-4 py-2.5 bg-background border border-card-border rounded-xl text-white text-sm placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-brand"
+                className="w-full pl-10 pr-4 py-2.5 bg-background border border-card-border rounded-xl text-foreground text-sm placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-brand"
               />
               <Lock className="w-4 h-4 text-muted-foreground absolute left-3.5 top-3 pointer-events-none" />
             </div>
@@ -132,21 +132,21 @@ export const RegisterPage: React.FC = () => {
             <div className="mt-2 space-y-1 text-[11px] text-muted-foreground bg-background/50 p-2.5 rounded-lg border border-card-border">
               <div className="flex items-center space-x-1.5">
                 <CheckCircle2
-                  className={`w-3.5 h-3.5 ${hasMinLength ? 'text-emerald-400' : 'text-slate-600'}`}
+                  className={`w-3.5 h-3.5 ${hasMinLength ? 'text-success' : 'text-muted-foreground'}`}
                 />
-                <span className={hasMinLength ? 'text-slate-200' : ''}>Al menos 8 caracteres</span>
+                <span className={hasMinLength ? 'text-foreground' : ''}>Al menos 8 caracteres</span>
               </div>
               <div className="flex items-center space-x-1.5">
                 <CheckCircle2
-                  className={`w-3.5 h-3.5 ${hasUpperCase ? 'text-emerald-400' : 'text-slate-600'}`}
+                  className={`w-3.5 h-3.5 ${hasUpperCase ? 'text-success' : 'text-muted-foreground'}`}
                 />
-                <span className={hasUpperCase ? 'text-slate-200' : ''}>Al menos una letra mayúscula</span>
+                <span className={hasUpperCase ? 'text-foreground' : ''}>Al menos una letra mayúscula</span>
               </div>
               <div className="flex items-center space-x-1.5">
                 <CheckCircle2
-                  className={`w-3.5 h-3.5 ${hasNumber ? 'text-emerald-400' : 'text-slate-600'}`}
+                  className={`w-3.5 h-3.5 ${hasNumber ? 'text-success' : 'text-muted-foreground'}`}
                 />
-                <span className={hasNumber ? 'text-slate-200' : ''}>Al menos un número</span>
+                <span className={hasNumber ? 'text-foreground' : ''}>Al menos un número</span>
               </div>
             </div>
           </div>
@@ -154,7 +154,7 @@ export const RegisterPage: React.FC = () => {
           <button
             type="submit"
             disabled={isSubmitting || !isPasswordValid}
-            className="w-full py-3 px-4 bg-brand hover:bg-brand-hover disabled:bg-slate-800 disabled:text-slate-500 text-white font-bold text-sm rounded-xl shadow-lg shadow-brand/20 transition-all flex items-center justify-center space-x-2 pt-2.5"
+            className="w-full py-3 px-4 bg-brand hover:bg-brand-hover disabled:bg-surface-sunken disabled:text-muted-foreground text-white font-bold text-sm rounded-xl shadow-lg shadow-brand/20 transition-all flex items-center justify-center space-x-2 pt-2.5"
           >
             {isSubmitting ? (
               <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />

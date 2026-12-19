@@ -109,7 +109,7 @@ export const EventDetailPage: React.FC = () => {
     return (
       <div className="max-w-md mx-auto my-20 p-8 bg-card border border-card-border rounded-2xl text-center">
         <AlertCircle className="w-12 h-12 text-danger mx-auto mb-4" />
-        <h2 className="text-xl font-bold text-white mb-2">Evento no disponible</h2>
+        <h2 className="text-xl font-bold text-foreground mb-2">Evento no disponible</h2>
         <p className="text-sm text-muted-foreground mb-6">{error || 'El evento no existe o ha sido despublicado.'}</p>
         <Link
           to="/"
@@ -131,7 +131,7 @@ export const EventDetailPage: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-2">
         <Link
           to="/"
-          className="inline-flex items-center space-x-1.5 text-xs font-semibold text-muted-foreground hover:text-white transition-colors"
+          className="inline-flex items-center space-x-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
         >
           <ChevronLeft className="w-4 h-4" />
           <span>Volver a Cartelera</span>
@@ -139,7 +139,7 @@ export const EventDetailPage: React.FC = () => {
       </div>
 
       {/* Panoramic Header Banner */}
-      <div className="relative w-full h-72 sm:h-96 overflow-hidden bg-slate-950 border-y border-card-border">
+      <div className="relative w-full h-72 sm:h-96 overflow-hidden bg-surface-sunken border-y border-card-border">
         <img
           src={
             event.image_url ||
@@ -157,17 +157,17 @@ export const EventDetailPage: React.FC = () => {
               <Sparkles className="w-3.5 h-3.5" />
               <span>{event.status || 'PUBLICADO'}</span>
             </span>
-            <span className="px-3 py-1 rounded-full text-xs font-medium bg-card/80 border border-card-border text-slate-300 flex items-center space-x-1.5">
+            <span className="px-3 py-1 rounded-full text-xs font-medium bg-card/80 border border-card-border text-muted-foreground flex items-center space-x-1.5">
               <MapPin className="w-3.5 h-3.5 text-brand-light" />
               <span>{event.venue}</span>
             </span>
-            <span className="px-3 py-1 rounded-full text-xs font-medium bg-card/80 border border-card-border text-slate-300 flex items-center space-x-1.5">
+            <span className="px-3 py-1 rounded-full text-xs font-medium bg-card/80 border border-card-border text-muted-foreground flex items-center space-x-1.5">
               <Clock className="w-3.5 h-3.5 text-brand-light" />
               <span>{formatFullDate(event.event_date)}</span>
             </span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight max-w-4xl">
+          <h1 className="text-3xl sm:text-5xl font-extrabold text-foreground tracking-tight leading-tight max-w-4xl">
             {event.title}
           </h1>
         </div>
@@ -180,7 +180,7 @@ export const EventDetailPage: React.FC = () => {
           <div className="lg:col-span-7 space-y-8">
             {/* Description */}
             <div className="bg-card border border-card-border rounded-2xl p-6 sm:p-8 space-y-4 shadow-xl">
-              <h2 className="text-xl font-bold text-white flex items-center space-x-2">
+              <h2 className="text-xl font-bold text-foreground flex items-center space-x-2">
                 <Ticket className="w-5 h-5 text-brand-light" />
                 <span>Acerca del Espectáculo</span>
               </h2>
@@ -196,7 +196,7 @@ export const EventDetailPage: React.FC = () => {
                 <ShieldCheck className="w-6 h-6" />
               </div>
               <div className="space-y-1">
-                <h4 className="text-sm font-bold text-white">Garantía Digital EntradasYa</h4>
+                <h4 className="text-sm font-bold text-foreground">Garantía Digital EntradasYa</h4>
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   Compra 100% digital y segura. Tus entradas se emiten al instante en formato PDF oficial con código QR único de uso exclusivo para tu acceso en puerta.
                 </p>
@@ -208,7 +208,7 @@ export const EventDetailPage: React.FC = () => {
           <div className="lg:col-span-5">
             <div className="sticky top-24 bg-card border border-card-border rounded-2xl p-6 shadow-2xl space-y-6">
               <div>
-                <h3 className="text-lg font-bold text-white mb-1">Selecciona tu Sector</h3>
+                <h3 className="text-lg font-bold text-foreground mb-1">Selecciona tu Sector</h3>
                 <p className="text-xs text-muted-foreground">Precios transparentes y cupos actualizados en vivo</p>
               </div>
 
@@ -229,12 +229,12 @@ export const EventDetailPage: React.FC = () => {
                             ? 'opacity-50 border-danger/20 bg-background/50 cursor-not-allowed'
                             : isSelected
                             ? 'border-brand bg-brand/10 ring-1 ring-brand shadow-lg'
-                            : 'border-card-border bg-surface-elevated/40 hover:border-slate-700 hover:bg-surface-elevated'
+                            : 'border-card-border bg-surface-elevated/40 hover:border-line hover:bg-surface-elevated'
                         }`}
                       >
                         <div className="space-y-1">
                           <div className="flex items-center space-x-2">
-                            <span className="text-sm font-bold text-white">{sector.name}</span>
+                            <span className="text-sm font-bold text-foreground">{sector.name}</span>
                             {isSoldOut ? (
                               <span className="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-danger/20 text-danger border border-danger/30">
                                 Agotado
@@ -249,11 +249,11 @@ export const EventDetailPage: React.FC = () => {
                               </span>
                             )}
                           </div>
-                          <span className="text-xs text-slate-400">Acceso numerado/general</span>
+                          <span className="text-xs text-muted-foreground">Acceso numerado/general</span>
                         </div>
 
                         <div className="text-right">
-                          <span className="block text-base font-extrabold text-white">
+                          <span className="block text-base font-extrabold text-foreground">
                             BOB {Number(sector.price).toFixed(2)}
                           </span>
                         </div>
@@ -270,7 +270,7 @@ export const EventDetailPage: React.FC = () => {
                 <div className="pt-4 border-t border-card-border space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <span className="text-sm font-semibold text-white">Cantidad de entradas</span>
+                      <span className="text-sm font-semibold text-foreground">Cantidad de entradas</span>
                       <p className="text-[11px] text-muted-foreground">Máximo 6 entradas por compra</p>
                     </div>
 
@@ -278,15 +278,15 @@ export const EventDetailPage: React.FC = () => {
                       <button
                         onClick={() => handleQuantityChange(-1)}
                         disabled={quantity <= 1}
-                        className="w-8 h-8 rounded-lg flex items-center justify-center text-white hover:bg-card disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                        className="w-8 h-8 rounded-lg flex items-center justify-center text-foreground hover:bg-card disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                       >
                         <Minus className="w-4 h-4" />
                       </button>
-                      <span className="w-6 text-center text-sm font-bold text-white">{quantity}</span>
+                      <span className="w-6 text-center text-sm font-bold text-foreground">{quantity}</span>
                       <button
                         onClick={() => handleQuantityChange(1)}
                         disabled={quantity >= Math.min(6, selectedSector.available_spots)}
-                        className="w-8 h-8 rounded-lg flex items-center justify-center text-white hover:bg-card disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                        className="w-8 h-8 rounded-lg flex items-center justify-center text-foreground hover:bg-card disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                       >
                         <Plus className="w-4 h-4" />
                       </button>
@@ -299,7 +299,7 @@ export const EventDetailPage: React.FC = () => {
                       Subtotal ({quantity} {quantity === 1 ? 'entrada' : 'entradas'} x BOB{' '}
                       {Number(selectedSector.price).toFixed(2)})
                     </span>
-                    <span className="text-lg font-extrabold text-white">BOB {subtotal.toFixed(2)}</span>
+                    <span className="text-lg font-extrabold text-foreground">BOB {subtotal.toFixed(2)}</span>
                   </div>
                 </div>
               )}
@@ -308,7 +308,7 @@ export const EventDetailPage: React.FC = () => {
               <button
                 onClick={handleProceedToCheckout}
                 disabled={isSelectedSoldOut}
-                className="w-full py-3.5 px-4 bg-brand hover:bg-brand-hover disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-bold text-sm rounded-xl shadow-xl shadow-brand/20 transition-all flex items-center justify-center space-x-2"
+                className="w-full py-3.5 px-4 bg-brand hover:bg-brand-hover disabled:bg-surface-sunken disabled:text-muted-foreground disabled:cursor-not-allowed text-white font-bold text-sm rounded-xl shadow-xl shadow-brand/20 transition-all flex items-center justify-center space-x-2"
               >
                 <span>{isSelectedSoldOut ? 'Sector Agotado' : 'Continuar a Pagar'}</span>
                 {!isSelectedSoldOut && <ArrowRight className="w-4 h-4" />}

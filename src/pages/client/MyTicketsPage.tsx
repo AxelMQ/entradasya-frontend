@@ -94,7 +94,7 @@ export const MyTicketsPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 mb-8 border-b border-card-border gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight flex items-center space-x-2">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight flex items-center space-x-2">
             <TicketIcon className="w-7 h-7 text-brand-light" />
             <span>Mis Entradas (Billetera Digital)</span>
           </h1>
@@ -105,7 +105,7 @@ export const MyTicketsPage: React.FC = () => {
 
         <button
           onClick={fetchUserTickets}
-          className="self-start sm:self-auto flex items-center space-x-1.5 px-3.5 py-2 bg-card border border-card-border rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-surface-elevated transition-colors"
+          className="self-start sm:self-auto flex items-center space-x-1.5 px-3.5 py-2 bg-card border border-card-border rounded-xl text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-elevated transition-colors"
         >
           <RefreshCw className="w-4 h-4" />
           <span>Actualizar</span>
@@ -113,11 +113,11 @@ export const MyTicketsPage: React.FC = () => {
       </div>
 
       {/* Helpful Mobile Entry Notice */}
-      <div className="mb-8 p-4 bg-emerald-950/40 border border-emerald-700/40 rounded-2xl flex items-start space-x-3 text-xs text-emerald-200">
-        <Smartphone className="w-5 h-5 text-emerald-400 flex-shrink-0 mt-0.5" />
+      <div className="mb-8 p-4 bg-success-soft/40 border border-success/40 rounded-2xl flex items-start space-x-3 text-xs text-success">
+        <Smartphone className="w-5 h-5 text-success flex-shrink-0 mt-0.5" />
         <div>
-          <span className="font-bold text-white">Instrucción para el día del evento:</span>
-          <p className="mt-0.5 text-emerald-300/90 leading-relaxed">
+          <span className="font-bold text-foreground">Instrucción para el día del evento:</span>
+          <p className="mt-0.5 text-success/90 leading-relaxed">
             Muestra este código QR directamente desde la pantalla de tu celular en la puerta de acceso al recinto o presenta el boleto PDF impreso.
           </p>
         </div>
@@ -146,7 +146,7 @@ export const MyTicketsPage: React.FC = () => {
           <div className="w-16 h-16 bg-surface-elevated text-brand-light rounded-2xl flex items-center justify-center mx-auto mb-4">
             <TicketIcon className="w-8 h-8" />
           </div>
-          <h3 className="text-xl font-bold text-white mb-2">No tienes entradas activas</h3>
+          <h3 className="text-xl font-bold text-foreground mb-2">No tienes entradas activas</h3>
           <p className="text-sm text-muted-foreground mb-6">
             Aún no has adquirido entradas para próximos espectáculos. ¡Explora nuestra cartelera!
           </p>
@@ -175,12 +175,12 @@ export const MyTicketsPage: React.FC = () => {
                     <span className="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-brand/20 border border-brand/40 text-brand-light">
                       Sector {ticket.sector_name}
                     </span>
-                    <span className="px-2.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-emerald-950 text-emerald-400 border border-emerald-700/50">
+                    <span className="px-2.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-success-soft text-success border border-success/50">
                       {ticket.status || 'VÁLIDO'}
                     </span>
                   </div>
 
-                  <h3 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+                  <h3 className="text-xl sm:text-2xl font-extrabold text-foreground tracking-tight">
                     {ticket.event_title}
                   </h3>
 
@@ -195,7 +195,7 @@ export const MyTicketsPage: React.FC = () => {
                     </div>
                     <div className="flex items-center space-x-2 sm:col-span-2">
                       <User className="w-4 h-4 text-brand-light flex-shrink-0" />
-                      <span>Titular: <strong className="text-white">{ticket.customer_name || user?.name}</strong></span>
+                      <span>Titular: <strong className="text-foreground">{ticket.customer_name || user?.name}</strong></span>
                     </div>
                   </div>
                 </div>
@@ -214,7 +214,7 @@ export const MyTicketsPage: React.FC = () => {
                     <span className="block text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
                       Código Boleto
                     </span>
-                    <span className="font-mono text-sm font-bold text-white tracking-wider">
+                    <span className="font-mono text-sm font-bold text-foreground tracking-wider">
                       {ticket.ticket_code}
                     </span>
                   </div>

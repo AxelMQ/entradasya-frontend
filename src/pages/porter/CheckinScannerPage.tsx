@@ -293,8 +293,8 @@ export const CheckinScannerPage: React.FC = () => {
         <div
           className={`fixed inset-0 z-50 flex flex-col items-center justify-center p-6 text-center select-none cursor-pointer animate-in fade-in zoom-in duration-150 ${
             verdict.result === 'ACCEPTED'
-              ? 'bg-emerald-600 text-white'
-              : 'bg-red-600 text-white'
+              ? 'bg-success text-white'
+              : 'bg-danger text-white'
           }`}
           onClick={handleDismissVerdict}
         >
@@ -316,7 +316,7 @@ export const CheckinScannerPage: React.FC = () => {
           {verdict.result === 'ACCEPTED' ? (
             <div className="my-4 space-y-3 max-w-md w-full">
               <div className="px-6 py-4 rounded-2xl bg-white/20 backdrop-blur-md inline-block border border-white/30 w-full shadow-lg">
-                <span className="block text-xs uppercase font-extrabold tracking-widest text-emerald-100 mb-1">
+                <span className="block text-xs uppercase font-extrabold tracking-widest text-white/80 mb-1">
                   Sector de Acceso
                 </span>
                 <span className="text-4xl sm:text-6xl font-black uppercase tracking-tight block">
@@ -335,7 +335,7 @@ export const CheckinScannerPage: React.FC = () => {
           ) : (
             <div className="my-6 max-w-lg space-y-3 w-full">
               <div className="p-5 rounded-2xl bg-black/40 backdrop-blur-md border border-white/20 shadow-xl">
-                <span className="block text-xs uppercase font-bold text-red-200 tracking-wider mb-2">
+                <span className="block text-xs uppercase font-bold text-white/80 tracking-wider mb-2">
                   Motivo de Rechazo
                 </span>
                 <p className="text-xl sm:text-2xl font-black uppercase tracking-tight text-white leading-snug">
@@ -362,11 +362,11 @@ export const CheckinScannerPage: React.FC = () => {
           <div className="mt-6 flex flex-col items-center gap-2" onClick={(e) => e.stopPropagation()}>
             <button
               onClick={handleDismissVerdict}
-              className="px-8 py-4 bg-white text-slate-900 hover:bg-slate-100 font-extrabold text-base sm:text-lg rounded-2xl shadow-2xl transition-transform active:scale-95 flex items-center space-x-2"
+              className="px-8 py-4 bg-white text-ink hover:bg-canvas font-extrabold text-base sm:text-lg rounded-2xl shadow-2xl transition-transform active:scale-95 flex items-center space-x-2"
             >
               <span>Escanear Siguiente Entrada</span>
               {verdict.result === 'ACCEPTED' && countdown > 0 && (
-                <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold font-mono">
+                <span className="px-2 py-0.5 rounded-full bg-success-soft text-success text-xs font-bold font-mono">
                   {countdown}s
                 </span>
               )}
@@ -380,12 +380,12 @@ export const CheckinScannerPage: React.FC = () => {
       <div className="space-y-4 mb-6">
         <div className="flex items-center justify-between pb-4 border-b border-card-border">
           <div className="flex items-center space-x-2.5">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-warning/20 text-warning border border-warning/30 flex items-center justify-center">
               <QrCode className="w-6 h-6" />
             </div>
             <div>
-              <h1 className="text-xl font-extrabold text-white">Portería y Control de Acceso</h1>
-              <span className="text-[11px] font-semibold text-amber-400 uppercase tracking-wider">
+              <h1 className="text-xl font-extrabold text-foreground">Portería y Control de Acceso</h1>
+              <span className="text-[11px] font-semibold text-warning uppercase tracking-wider">
                 Modo Escáner Móvil Ultrarrápido
               </span>
             </div>
@@ -401,13 +401,13 @@ export const CheckinScannerPage: React.FC = () => {
         {/* Event Selector & Live Counter Top Bar */}
         <div className="bg-card border border-card-border rounded-2xl p-4 space-y-3 shadow-lg">
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1">
+            <label className="block text-xs font-semibold text-muted-foreground mb-1">
               Seleccionar Evento en Puerta:
             </label>
             <select
               value={selectedEventId}
               onChange={(e) => setSelectedEventId(e.target.value)}
-              className="w-full px-3 py-2.5 bg-background border border-card-border rounded-xl text-white text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amber-500"
+              className="w-full px-3 py-2.5 bg-background border border-card-border rounded-xl text-foreground text-xs font-medium focus:outline-none focus:ring-2 focus:ring-warning"
             >
               {events.map((ev) => (
                 <option key={ev.id} value={ev.id}>
@@ -418,12 +418,12 @@ export const CheckinScannerPage: React.FC = () => {
           </div>
 
           {/* Live attendee counter */}
-          <div className="p-3 bg-amber-950/30 border border-amber-600/40 rounded-xl flex items-center justify-between">
-            <div className="flex items-center space-x-2 text-amber-300 text-xs font-bold">
+          <div className="p-3 bg-warning-soft/30 border border-warning/40 rounded-xl flex items-center justify-between">
+            <div className="flex items-center space-x-2 text-warning text-xs font-bold">
               <Users className="w-4 h-4" />
               <span>Total Ingresados en Puerta:</span>
             </div>
-            <span className="text-2xl font-black text-amber-400 font-mono">
+            <span className="text-2xl font-black text-warning font-mono">
               {totalCheckedIn} personas
             </span>
           </div>
@@ -433,7 +433,7 @@ export const CheckinScannerPage: React.FC = () => {
       {/* QR Camera Reader Box */}
       <div className="bg-card border border-card-border rounded-2xl p-4 sm:p-6 shadow-xl space-y-4 mb-6 text-center">
         <div className="flex items-center justify-between pb-3 border-b border-card-border">
-          <span className="text-xs uppercase font-extrabold text-white tracking-wider flex items-center space-x-1.5">
+          <span className="text-xs uppercase font-extrabold text-foreground tracking-wider flex items-center space-x-1.5">
             <Camera className="w-4 h-4 text-brand-light" />
             <span>Lector de Cámara QR</span>
           </span>
@@ -443,7 +443,7 @@ export const CheckinScannerPage: React.FC = () => {
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
               isCameraActive
                 ? 'bg-danger/20 text-danger border border-danger/40 hover:bg-danger/30'
-                : 'bg-emerald-600 text-white hover:bg-emerald-500 shadow-md shadow-emerald-600/20'
+                : 'bg-success text-white hover:bg-success-hover shadow-md shadow-success/20'
             }`}
           >
             {isCameraActive ? 'Detener Cámara' : 'Activar Cámara'}
@@ -458,12 +458,12 @@ export const CheckinScannerPage: React.FC = () => {
         )}
 
         {/* Viewfinder container */}
-        <div className="relative w-full aspect-square max-w-[320px] mx-auto rounded-2xl overflow-hidden bg-black border-2 border-slate-700 flex flex-col items-center justify-center">
+        <div className="relative w-full aspect-square max-w-[320px] mx-auto rounded-2xl overflow-hidden bg-black border-2 border-line flex flex-col items-center justify-center">
           <div id="qr-reader-container" className="w-full h-full" />
 
           {!isCameraActive && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950 p-6 space-y-3">
-              <QrCode className="w-16 h-16 text-slate-700 animate-pulse" />
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-surface-sunken p-6 space-y-3">
+              <QrCode className="w-16 h-16 text-muted-foreground animate-pulse" />
               <p className="text-xs text-muted-foreground text-center">
                 Presiona "Activar Cámara" para enfocar los códigos QR de los boletos.
               </p>
@@ -478,14 +478,14 @@ export const CheckinScannerPage: React.FC = () => {
 
           {/* Animated laser line when camera active */}
           {isCameraActive && (
-            <div className="pointer-events-none absolute left-0 right-0 h-1 bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_15px_#10B981] animate-scan-laser" />
+            <div className="pointer-events-none absolute left-0 right-0 h-1 bg-gradient-to-r from-transparent via-success to-transparent shadow-[0_0_15px_#10B981] animate-scan-laser" />
           )}
         </div>
       </div>
 
       {/* Manual Fallback Field */}
       <div className="bg-card border border-card-border rounded-2xl p-5 shadow-xl space-y-3 mb-6">
-        <span className="text-xs font-bold text-white uppercase tracking-wider block">
+        <span className="text-xs font-bold text-foreground uppercase tracking-wider block">
           Entrada Manual de Respaldo
         </span>
         <p className="text-xs text-muted-foreground">
@@ -498,12 +498,12 @@ export const CheckinScannerPage: React.FC = () => {
             value={manualCode}
             onChange={(e) => setManualCode(e.target.value.toUpperCase())}
             placeholder="Ej. EY-ROCK-8X4N2Q"
-            className="flex-1 px-4 py-2.5 bg-background border border-card-border rounded-xl text-white font-mono text-xs uppercase focus:outline-none focus:ring-2 focus:ring-brand"
+            className="flex-1 px-4 py-2.5 bg-background border border-card-border rounded-xl text-foreground font-mono text-xs uppercase focus:outline-none focus:ring-2 focus:ring-brand"
           />
           <button
             type="submit"
             disabled={!manualCode.trim() || isProcessing}
-            className="px-4 py-2.5 bg-brand hover:bg-brand-hover disabled:bg-slate-800 disabled:text-slate-500 text-white text-xs font-bold rounded-xl shadow-md transition-colors flex items-center space-x-1"
+            className="px-4 py-2.5 bg-brand hover:bg-brand-hover disabled:bg-surface-sunken disabled:text-muted-foreground text-white text-xs font-bold rounded-xl shadow-md transition-colors flex items-center space-x-1"
           >
             {isProcessing ? (
               <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -518,13 +518,13 @@ export const CheckinScannerPage: React.FC = () => {
       {/* Recent Scans History */}
       <div className="bg-card border border-card-border rounded-2xl p-5 shadow-xl space-y-3">
         <div className="flex items-center justify-between pb-2 border-b border-card-border">
-          <span className="text-xs font-bold text-white uppercase tracking-wider flex items-center space-x-1.5">
+          <span className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center space-x-1.5">
             <History className="w-3.5 h-3.5 text-brand-light" />
             <span>Últimos Escaneos en Puerta</span>
           </span>
           <button
             onClick={() => selectedEventId && loadEventStatsAndHistory(selectedEventId)}
-            className="text-[11px] text-muted-foreground hover:text-white flex items-center space-x-1"
+            className="text-[11px] text-muted-foreground hover:text-foreground flex items-center space-x-1"
           >
             <RefreshCw className="w-3 h-3" />
             <span>Recargar</span>
@@ -540,12 +540,12 @@ export const CheckinScannerPage: React.FC = () => {
               >
                 <div className="space-y-0.5">
                   <div className="flex items-center space-x-2">
-                    <span className="font-mono font-bold text-white">{scan.ticket_code}</span>
+                    <span className="font-mono font-bold text-foreground">{scan.ticket_code}</span>
                     <span className="text-muted-foreground">
                       {scan.customer_name || 'Asistente'}
                     </span>
                   </div>
-                  <span className="text-[10px] text-slate-500">
+                  <span className="text-[10px] text-muted-foreground">
                     {new Date(scan.checked_in_at).toLocaleTimeString('es-ES')} - Sector:{' '}
                     {scan.sector_name || 'General'}
                   </span>
@@ -554,7 +554,7 @@ export const CheckinScannerPage: React.FC = () => {
                 <span
                   className={`px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider ${
                     scan.status === 'ACCEPTED'
-                      ? 'bg-emerald-950 text-emerald-400 border border-emerald-700/50'
+                      ? 'bg-success-soft text-success border border-success/50'
                       : 'bg-danger/20 text-danger border border-danger/40'
                   }`}
                 >

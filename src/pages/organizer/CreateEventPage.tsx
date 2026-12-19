@@ -120,7 +120,7 @@ export const CreateEventPage: React.FC = () => {
       <div className="mb-6">
         <Link
           to="/organizer/events"
-          className="inline-flex items-center space-x-1.5 text-xs font-semibold text-muted-foreground hover:text-white transition-colors"
+          className="inline-flex items-center space-x-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
         >
           <ChevronLeft className="w-4 h-4" />
           <span>Volver al Panel de Eventos</span>
@@ -128,8 +128,8 @@ export const CreateEventPage: React.FC = () => {
       </div>
 
       <div className="mb-8">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight flex items-center space-x-2">
-          <CalendarPlus className="w-7 h-7 text-emerald-400" />
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight flex items-center space-x-2">
+          <CalendarPlus className="w-7 h-7 text-success" />
           <span>Crear Nuevo Espectáculo</span>
         </h1>
         <p className="text-sm text-muted-foreground mt-1">
@@ -147,13 +147,13 @@ export const CreateEventPage: React.FC = () => {
       <div className="space-y-8">
         {/* Step 1: General Info Card */}
         <div className="bg-card border border-card-border rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl">
-          <h2 className="text-lg font-bold text-white border-b border-card-border pb-3">
+          <h2 className="text-lg font-bold text-foreground border-b border-card-border pb-3">
             Paso 1: Información General del Evento
           </h2>
 
           <div className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+              <label className="block text-xs font-semibold text-muted-foreground mb-1.5">
                 Título del Evento *
               </label>
               <input
@@ -162,13 +162,13 @@ export const CreateEventPage: React.FC = () => {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Ej. Concierto de Rock Nacional 2026"
-                className="w-full px-4 py-2.5 bg-background border border-card-border rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+                className="w-full px-4 py-2.5 bg-background border border-card-border rounded-xl text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-brand"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                <label className="block text-xs font-semibold text-muted-foreground mb-1.5">
                   Fecha y Hora del Evento *
                 </label>
                 <input
@@ -176,12 +176,12 @@ export const CreateEventPage: React.FC = () => {
                   required
                   value={eventDate}
                   onChange={(e) => setEventDate(e.target.value)}
-                  className="w-full px-4 py-2.5 bg-background border border-card-border rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+                  className="w-full px-4 py-2.5 bg-background border border-card-border rounded-xl text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-brand"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                <label className="block text-xs font-semibold text-muted-foreground mb-1.5">
                   Recinto / Dirección Física *
                 </label>
                 <input
@@ -190,13 +190,13 @@ export const CreateEventPage: React.FC = () => {
                   value={venue}
                   onChange={(e) => setVenue(e.target.value)}
                   placeholder="Ej. Teatro al Aire Libre"
-                  className="w-full px-4 py-2.5 bg-background border border-card-border rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+                  className="w-full px-4 py-2.5 bg-background border border-card-border rounded-xl text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-brand"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+              <label className="block text-xs font-semibold text-muted-foreground mb-1.5">
                 URL de Imagen / Afiche Promocional
               </label>
               <input
@@ -204,10 +204,10 @@ export const CreateEventPage: React.FC = () => {
                 value={imageUrl}
                 onChange={(e) => setImageUrl(e.target.value)}
                 placeholder="https://images.unsplash.com/..."
-                className="w-full px-4 py-2.5 bg-background border border-card-border rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+                className="w-full px-4 py-2.5 bg-background border border-card-border rounded-xl text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-brand"
               />
               {imageUrl && (
-                <div className="mt-3 relative w-full h-36 rounded-xl overflow-hidden bg-slate-900 border border-card-border">
+                <div className="mt-3 relative w-full h-36 rounded-xl overflow-hidden bg-surface-sunken border border-card-border">
                   <img
                     src={imageUrl}
                     alt="Vista previa afiche"
@@ -216,7 +216,7 @@ export const CreateEventPage: React.FC = () => {
                       (e.target as HTMLElement).style.display = 'none';
                     }}
                   />
-                  <span className="absolute bottom-2 left-2 text-[10px] font-semibold bg-background/80 px-2 py-0.5 rounded text-slate-300">
+                  <span className="absolute bottom-2 left-2 text-[10px] font-semibold bg-background/80 px-2 py-0.5 rounded text-muted-foreground">
                     Vista previa de imagen
                   </span>
                 </div>
@@ -224,7 +224,7 @@ export const CreateEventPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+              <label className="block text-xs font-semibold text-muted-foreground mb-1.5">
                 Descripción del Evento
               </label>
               <textarea
@@ -232,7 +232,7 @@ export const CreateEventPage: React.FC = () => {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Detalla la cartelera de bandas, horarios de ingreso, accesos y recomendaciones..."
-                className="w-full px-4 py-2.5 bg-background border border-card-border rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+                className="w-full px-4 py-2.5 bg-background border border-card-border rounded-xl text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-brand"
               />
             </div>
           </div>
@@ -242,7 +242,7 @@ export const CreateEventPage: React.FC = () => {
         <div className="bg-card border border-card-border rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl">
           <div className="flex items-center justify-between border-b border-card-border pb-3">
             <div>
-              <h2 className="text-lg font-bold text-white">
+              <h2 className="text-lg font-bold text-foreground">
                 Paso 2: Configuración de Sectores y Aforo
               </h2>
               <p className="text-xs text-muted-foreground mt-0.5">
@@ -253,7 +253,7 @@ export const CreateEventPage: React.FC = () => {
             <button
               type="button"
               onClick={handleAddSector}
-              className="inline-flex items-center space-x-1.5 px-3 py-1.5 bg-brand/20 hover:bg-brand/30 border border-brand/40 text-brand-light hover:text-white rounded-xl text-xs font-bold transition-colors"
+              className="inline-flex items-center space-x-1.5 px-3 py-1.5 bg-brand/20 hover:bg-brand/30 border border-brand/40 text-brand-light hover:text-foreground rounded-xl text-xs font-bold transition-colors"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Agregar Sector</span>
@@ -267,7 +267,7 @@ export const CreateEventPage: React.FC = () => {
                 className="p-4 bg-background/60 border border-card-border rounded-xl grid grid-cols-1 sm:grid-cols-12 gap-3 items-center"
               >
                 <div className="sm:col-span-5">
-                  <label className="block text-[11px] font-medium text-slate-400 mb-1">
+                  <label className="block text-[11px] font-medium text-muted-foreground mb-1">
                     Nombre del Sector
                   </label>
                   <input
@@ -276,12 +276,12 @@ export const CreateEventPage: React.FC = () => {
                     value={sector.name}
                     onChange={(e) => handleSectorChange(index, 'name', e.target.value)}
                     placeholder="Ej. VIP, Platea, General"
-                    className="w-full px-3 py-2 bg-surface-elevated border border-card-border rounded-lg text-white text-xs focus:outline-none focus:ring-1 focus:ring-brand"
+                    className="w-full px-3 py-2 bg-surface-elevated border border-card-border rounded-lg text-foreground text-xs focus:outline-none focus:ring-1 focus:ring-brand"
                   />
                 </div>
 
                 <div className="sm:col-span-3">
-                  <label className="block text-[11px] font-medium text-slate-400 mb-1">
+                  <label className="block text-[11px] font-medium text-muted-foreground mb-1">
                     Aforo / Capacidad
                   </label>
                   <input
@@ -290,12 +290,12 @@ export const CreateEventPage: React.FC = () => {
                     required
                     value={sector.capacity}
                     onChange={(e) => handleSectorChange(index, 'capacity', e.target.value)}
-                    className="w-full px-3 py-2 bg-surface-elevated border border-card-border rounded-lg text-white text-xs focus:outline-none focus:ring-1 focus:ring-brand"
+                    className="w-full px-3 py-2 bg-surface-elevated border border-card-border rounded-lg text-foreground text-xs focus:outline-none focus:ring-1 focus:ring-brand"
                   />
                 </div>
 
                 <div className="sm:col-span-3">
-                  <label className="block text-[11px] font-medium text-slate-400 mb-1">
+                  <label className="block text-[11px] font-medium text-muted-foreground mb-1">
                     Precio Unitario (BOB)
                   </label>
                   <input
@@ -305,7 +305,7 @@ export const CreateEventPage: React.FC = () => {
                     required
                     value={sector.price}
                     onChange={(e) => handleSectorChange(index, 'price', e.target.value)}
-                    className="w-full px-3 py-2 bg-surface-elevated border border-card-border rounded-lg text-white text-xs font-mono focus:outline-none focus:ring-1 focus:ring-brand"
+                    className="w-full px-3 py-2 bg-surface-elevated border border-card-border rounded-lg text-foreground text-xs font-mono focus:outline-none focus:ring-1 focus:ring-brand"
                   />
                 </div>
 
@@ -331,7 +331,7 @@ export const CreateEventPage: React.FC = () => {
             type="button"
             disabled={isSubmitting}
             onClick={() => handleSubmit(false)}
-            className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-6 py-3 bg-card hover:bg-surface-elevated border border-card-border text-slate-300 hover:text-white text-sm font-semibold rounded-xl transition-colors"
+            className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-6 py-3 bg-card hover:bg-surface-elevated border border-card-border text-muted-foreground hover:text-foreground text-sm font-semibold rounded-xl transition-colors"
           >
             <Save className="w-4 h-4" />
             <span>Guardar como Borrador</span>
@@ -341,7 +341,7 @@ export const CreateEventPage: React.FC = () => {
             type="button"
             disabled={isSubmitting}
             onClick={() => handleSubmit(true)}
-            className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-6 py-3 bg-brand hover:bg-brand-hover disabled:bg-slate-800 disabled:text-slate-500 text-white text-sm font-bold rounded-xl shadow-xl shadow-brand/20 transition-all"
+            className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-6 py-3 bg-brand hover:bg-brand-hover disabled:bg-surface-sunken disabled:text-muted-foreground text-white text-sm font-bold rounded-xl shadow-xl shadow-brand/20 transition-all"
           >
             {isSubmitting ? (
               <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
