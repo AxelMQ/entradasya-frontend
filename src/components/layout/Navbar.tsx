@@ -1,18 +1,54 @@
-import React, { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import {
-  Ticket,
-  User as UserIcon,
-  LogOut,
-  Menu,
-  X,
-  Compass,
-  QrCode,
-  CalendarPlus,
-  ShoppingBag,
-  Sliders,
-} from 'lucide-react';
+import { LogOut, Menu, X, QrCode, Search } from 'lucide-react';
+import Logo from './Logo';
+import { canBrowseEvents, navItemsFor, roleHome, roleHomeLabel, ROLE_CHIP, ROLE_LABEL } from '../../lib/navigation';
+
+/** Búsqueda de la cartelera sincronizada con `/?q=` (DESIGN.md › Navigation). */
+const NavSearch: React.FC = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const onBillboard = location.pathname === '/';
+  const [draft, setDraft] = useState('');
+  const value = onBillboard ? params.get('q') ?? '' : draft;
+
+  const update = (next: string) => {
+    if (onBillboard) {
+      const p = new URLSearchParams(params);
+      if (next) p.set('q', next);
+      else p.delete('q');
+      setParams(p, { replace: true });
+    } else {
+      setDraft(next);
+    }
+  };
+
+  return (
+    <form
+      role="search"
+      className="relative hidden w-full max-w-[440px] lg:block"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!onBillboard) navigate(value.trim() ? `/?q=${encodeURIComponent(value.trim())}` : '/');
+      }}
+    >
+      <label htmlFor="nav-search" className="sr-only">
+        Buscar eventos
+      </label>
+      <Search className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+      <input
+        id="nav-search"
+        type="search"
+        value={value}
+        onChange={(e) => update(e.target.value)}
+        placeholder="Busca eventos, artistas o recintos"
+        className="h-[46px] w-full rounded-full border border-line bg-canvas pl-11 pr-4 text-body text-foreground placeholder:text-muted-foreground transition-colors focus:border-brand focus:bg-surface focus:outline-none focus:ring-[3px] focus:ring-brand-soft"
+      />
+    </form>
+  );
+};
 
 export const Navbar: React.FC = () => {
   const { user, isAuthenticated, logout } = useAuth();
@@ -20,284 +56,151 @@ export const Navbar: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
+  // Cierra el menú móvil al navegar
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [location.pathname]);
+
   const handleLogout = () => {
     logout();
     navigate('/');
-    setMobileMenuOpen(false);
   };
+
+  const role = isAuthenticated ? user?.role : null;
+  const items = navItemsFor(role);
+  const home = roleHome(role);
 
   const isActive = (path: string) => location.pathname === path;
 
-  const roleBadgeColor = {
-    cliente: 'bg-indigo-950 text-indigo-300 border-indigo-700/50',
-    organizador: 'bg-emerald-950 text-emerald-300 border-emerald-700/50',
-    portero: 'bg-amber-950 text-amber-300 border-amber-700/50',
-  };
-
   return (
-    <nav className="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-md border-b border-card-border transition-all">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo & Brand */}
+    <nav className="sticky top-0 z-50 w-full border-b border-line bg-surface">
+      <div className="page-container">
+        <div className="flex h-16 items-center gap-8 md:h-[72px]">
           <Link
-            to="/"
-            className="flex items-center space-x-2.5 group focus:outline-none"
-            onClick={() => setMobileMenuOpen(false)}
+            to={home}
+            className="shrink-0 rounded-lg"
+            aria-label={`EntradasYa, ${roleHomeLabel(role).toLowerCase()}`}
           >
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand to-indigo-500 flex items-center justify-center shadow-lg shadow-brand/20 group-hover:scale-105 transition-transform">
-              <Ticket className="w-5 h-5 text-white transform -rotate-12" />
-            </div>
-            <div className="flex flex-col">
-              <span className="text-xl font-extrabold tracking-tight text-white group-hover:text-brand-light transition-colors">
-                Entradas<span className="text-brand-light">Ya</span>
-              </span>
-              <span className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider -mt-1">
-                Ticketing & Access
-              </span>
-            </div>
+            <Logo />
           </Link>
 
-          {/* Desktop Nav Links */}
-          <div className="hidden md:flex items-center space-x-1 lg:space-x-2">
-            <Link
-              to="/"
-              className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center space-x-1.5 ${
-                isActive('/')
-                  ? 'bg-card text-white border border-card-border'
-                  : 'text-muted-foreground hover:text-white hover:bg-card/50'
-              }`}
-            >
-              <Compass className="w-4 h-4 text-brand-light" />
-              <span>Cartelera</span>
-            </Link>
+          {canBrowseEvents(role) && <NavSearch />}
 
-            {/* Client Links */}
-            {isAuthenticated && user?.role === 'cliente' && (
-              <>
+          {/* Enlaces de escritorio */}
+          <ul className="hidden items-center gap-7 md:flex">
+            {items.map((item) => (
+              <li key={item.to}>
                 <Link
-                  to="/my-tickets"
-                  className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center space-x-1.5 ${
-                    isActive('/my-tickets')
-                      ? 'bg-card text-white border border-card-border'
-                      : 'text-muted-foreground hover:text-white hover:bg-card/50'
+                  to={item.to}
+                  aria-current={isActive(item.to) ? 'page' : undefined}
+                  className={`relative flex items-center gap-1.5 py-2 text-body font-semibold transition-colors duration-150 after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:transition-colors ${
+                    isActive(item.to)
+                      ? 'text-foreground after:bg-brand'
+                      : 'text-muted-foreground after:bg-transparent hover:text-foreground'
                   }`}
                 >
-                  <Ticket className="w-4 h-4 text-brand-light" />
-                  <span>Mis Entradas</span>
+                  {item.to === '/checkin' && <QrCode className="h-4 w-4" aria-hidden="true" />}
+                  {item.label}
                 </Link>
-                <Link
-                  to="/my-orders"
-                  className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center space-x-1.5 ${
-                    isActive('/my-orders')
-                      ? 'bg-card text-white border border-card-border'
-                      : 'text-muted-foreground hover:text-white hover:bg-card/50'
-                  }`}
-                >
-                  <ShoppingBag className="w-4 h-4 text-brand-light" />
-                  <span>Mis Compras</span>
-                </Link>
-              </>
-            )}
+              </li>
+            ))}
+          </ul>
 
-            {/* Organizer Links */}
-            {isAuthenticated && user?.role === 'organizador' && (
-              <>
-                <Link
-                  to="/organizer/events"
-                  className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center space-x-1.5 ${
-                    isActive('/organizer/events')
-                      ? 'bg-card text-white border border-card-border'
-                      : 'text-muted-foreground hover:text-white hover:bg-card/50'
-                  }`}
-                >
-                  <Sliders className="w-4 h-4 text-emerald-400" />
-                  <span>Mis Eventos</span>
-                </Link>
-                <Link
-                  to="/organizer/events/new"
-                  className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center space-x-1.5 ${
-                    isActive('/organizer/events/new')
-                      ? 'bg-card text-white border border-card-border'
-                      : 'text-muted-foreground hover:text-white hover:bg-card/50'
-                  }`}
-                >
-                  <CalendarPlus className="w-4 h-4 text-emerald-400" />
-                  <span>Crear Evento</span>
-                </Link>
-              </>
-            )}
-
-            {/* Porter Links */}
-            {isAuthenticated && user?.role === 'portero' && (
-              <Link
-                to="/checkin"
-                className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center space-x-1.5 ${
-                  isActive('/checkin')
-                    ? 'bg-amber-950/60 text-amber-300 border border-amber-600/50'
-                    : 'text-amber-400 hover:text-amber-200 hover:bg-amber-950/30'
-                }`}
-              >
-                <QrCode className="w-4 h-4 text-amber-400" />
-                <span>Control de Puerta</span>
-              </Link>
-            )}
-          </div>
-
-          {/* User Profile / Auth Actions */}
-          <div className="hidden md:flex items-center space-x-3">
+          {/* Sesión */}
+          <div className="ml-auto hidden items-center gap-4 md:flex">
             {isAuthenticated && user ? (
-              <div className="flex items-center space-x-3 pl-3 border-l border-card-border">
-                <div className="flex flex-col items-end">
-                  <span className="text-sm font-semibold text-foreground leading-tight">
-                    {user.name}
-                  </span>
-                  <span
-                    className={`text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full border ${
-                      roleBadgeColor[user.role] || 'bg-slate-800 text-slate-300 border-slate-700'
-                    }`}
-                  >
-                    {user.role}
-                  </span>
+              <>
+                <div className="flex items-center gap-3">
+                  <div className="text-right">
+                    <p className="text-sm font-semibold leading-tight text-foreground">{user.name}</p>
+                    <span
+                      className={`mt-0.5 inline-block rounded-full px-2 py-px text-label font-bold ${ROLE_CHIP[user.role]}`}
+                    >
+                      {ROLE_LABEL[user.role]}
+                    </span>
+                  </div>
                 </div>
                 <button
                   onClick={handleLogout}
+                  className="grid h-10 w-10 place-items-center rounded-full text-muted-foreground transition-colors duration-150 hover:bg-danger-soft hover:text-danger"
+                  aria-label="Cerrar sesión"
                   title="Cerrar sesión"
-                  className="p-2 text-muted-foreground hover:text-danger hover:bg-danger/10 rounded-lg transition-colors"
                 >
-                  <LogOut className="w-5 h-5" />
+                  <LogOut className="h-5 w-5" />
                 </button>
-              </div>
+              </>
             ) : (
-              <div className="flex items-center space-x-2">
+              <>
                 <Link
                   to="/login"
-                  className="px-4 py-2 text-sm font-medium text-slate-300 hover:text-white hover:bg-card rounded-xl transition-colors"
+                  className="text-body font-semibold text-foreground transition-colors hover:text-brand"
                 >
-                  Iniciar Sesión
+                  Iniciar sesión
                 </Link>
-                <Link
-                  to="/register"
-                  className="px-4 py-2 text-sm font-semibold text-white bg-brand hover:bg-brand-hover rounded-xl shadow-lg shadow-brand/20 transition-all hover:scale-[1.02]"
-                >
+                <Link to="/register" className="btn-primary h-10">
                   Registrarse
                 </Link>
-              </div>
+              </>
             )}
           </div>
 
-          {/* Mobile menu button */}
-          <div className="flex md:hidden items-center">
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-lg text-muted-foreground hover:text-white hover:bg-card focus:outline-none"
-            >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
-          </div>
+          {/* Botón de menú móvil */}
+          <button
+            onClick={() => setMobileMenuOpen((open) => !open)}
+            className="ml-auto grid h-10 w-10 place-items-center rounded-full text-foreground transition-colors hover:bg-canvas md:hidden"
+            aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-menu"
+          >
+            {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
         </div>
       </div>
 
-      {/* Mobile Menu Dropdown */}
+      {/* Menú móvil */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-card border-b border-card-border px-4 pt-2 pb-5 space-y-2">
-          {isAuthenticated && user && (
-            <div className="pb-3 border-b border-card-border flex items-center justify-between">
-              <div className="flex items-center space-x-2.5">
-                <div className="w-9 h-9 rounded-full bg-surface-elevated flex items-center justify-center text-brand-light">
-                  <UserIcon className="w-5 h-5" />
-                </div>
+        <div id="mobile-menu" className="border-t border-line bg-surface md:hidden">
+          <div className="page-container space-y-4 pb-5 pt-3">
+            {isAuthenticated && user && (
+              <div className="flex items-center justify-between rounded-card bg-canvas px-4 py-3">
                 <div>
-                  <p className="text-sm font-semibold text-white">{user.name}</p>
+                  <p className="text-sm font-semibold text-foreground">{user.name}</p>
                   <span
-                    className={`text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full border ${
-                      roleBadgeColor[user.role]
-                    }`}
+                    className={`mt-0.5 inline-block rounded-full px-2 py-px text-label font-bold ${ROLE_CHIP[user.role]}`}
                   >
-                    {user.role}
+                    {ROLE_LABEL[user.role]}
                   </span>
                 </div>
+                <button onClick={handleLogout} className="btn-secondary btn-sm">
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                  Salir
+                </button>
               </div>
-              <button
-                onClick={handleLogout}
-                className="text-xs text-danger font-medium flex items-center space-x-1 p-2 bg-danger/10 rounded-lg"
-              >
-                <LogOut className="w-4 h-4" />
-                <span>Salir</span>
-              </button>
-            </div>
-          )}
-
-          <div className="space-y-1 pt-1">
-            <Link
-              to="/"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block px-3 py-2 rounded-lg text-base font-medium text-slate-200 hover:bg-surface-elevated"
-            >
-              Cartelera
-            </Link>
-
-            {isAuthenticated && user?.role === 'cliente' && (
-              <>
-                <Link
-                  to="/my-tickets"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block px-3 py-2 rounded-lg text-base font-medium text-slate-200 hover:bg-surface-elevated"
-                >
-                  Mis Entradas
-                </Link>
-                <Link
-                  to="/my-orders"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block px-3 py-2 rounded-lg text-base font-medium text-slate-200 hover:bg-surface-elevated"
-                >
-                  Mis Compras
-                </Link>
-              </>
             )}
 
-            {isAuthenticated && user?.role === 'organizador' && (
-              <>
-                <Link
-                  to="/organizer/events"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block px-3 py-2 rounded-lg text-base font-medium text-slate-200 hover:bg-surface-elevated"
-                >
-                  Mis Eventos
-                </Link>
-                <Link
-                  to="/organizer/events/new"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block px-3 py-2 rounded-lg text-base font-medium text-slate-200 hover:bg-surface-elevated"
-                >
-                  + Crear Nuevo Evento
-                </Link>
-              </>
-            )}
-
-            {isAuthenticated && user?.role === 'portero' && (
-              <Link
-                to="/checkin"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2 rounded-lg text-base font-medium text-amber-400 bg-amber-950/40 border border-amber-800/40"
-              >
-                Control de Puerta (Check-in)
-              </Link>
-            )}
+            <ul className="space-y-1">
+              {items.map((item) => (
+                <li key={item.to}>
+                  <Link
+                    to={item.to}
+                    aria-current={isActive(item.to) ? 'page' : undefined}
+                    className={`flex items-center gap-2 rounded-xl px-3 py-3 text-base font-semibold transition-colors ${
+                      isActive(item.to) ? 'bg-brand-soft text-brand-deep' : 'text-foreground hover:bg-canvas'
+                    }`}
+                  >
+                    {item.to === '/checkin' && <QrCode className="h-4 w-4" aria-hidden="true" />}
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
 
             {!isAuthenticated && (
-              <div className="pt-3 border-t border-card-border flex flex-col space-y-2">
-                <Link
-                  to="/login"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="w-full text-center py-2.5 text-sm font-medium text-slate-200 bg-surface-elevated rounded-xl"
-                >
-                  Iniciar Sesión
+              <div className="grid grid-cols-2 gap-3 border-t border-line pt-4">
+                <Link to="/login" className="btn-secondary">
+                  Iniciar sesión
                 </Link>
-                <Link
-                  to="/register"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="w-full text-center py-2.5 text-sm font-semibold text-white bg-brand rounded-xl"
-                >
+                <Link to="/register" className="btn-primary">
                   Registrarse
                 </Link>
               </div>

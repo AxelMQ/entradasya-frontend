@@ -50,6 +50,11 @@ Nota: En modo desarrollo (`vite.config.ts`), el servidor local en el puerto `300
    npm run build
    ```
    Los archivos estaticos compilados se generan en `dist/`.
+5. (Opcional) Ejecutar sin backend, con API simulada (MSW) para desarrollo de UI:
+   ```bash
+   npm run dev:mock
+   ```
+   Ver `src/mocks/README.md` para roles, escenarios y datos de prueba.
 
 ## Ejecucion con Docker
 

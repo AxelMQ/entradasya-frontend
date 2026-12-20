@@ -5,6 +5,7 @@ import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import ProtectedRoute from './components/guards/ProtectedRoute';
 import RoleGuard from './components/guards/RoleGuard';
+import BrowseGuard from './components/guards/BrowseGuard';
 
 // Pages
 import BillboardPage from './pages/billboard/BillboardPage';
@@ -31,8 +32,22 @@ export default function App() {
           <main className="flex-1">
             <Routes>
               {/* Public Routes */}
-              <Route path="/" element={<BillboardPage />} />
-              <Route path="/events/:id" element={<EventDetailPage />} />
+              <Route
+                path="/"
+                element={
+                  <BrowseGuard>
+                    <BillboardPage />
+                  </BrowseGuard>
+                }
+              />
+              <Route
+                path="/events/:id"
+                element={
+                  <BrowseGuard>
+                    <EventDetailPage />
+                  </BrowseGuard>
+                }
+              />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
 

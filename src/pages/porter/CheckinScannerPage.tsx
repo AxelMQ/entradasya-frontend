@@ -3,18 +3,12 @@ import eventsApi from '../../api/events.api';
 import checkinApi from '../../api/checkin.api';
 import { Event, CheckinScanResult, CheckinHistoryItem } from '../../types';
 import { Html5Qrcode } from 'html5-qrcode';
-import {
-  QrCode,
-  Camera,
-  CheckCircle,
-  XCircle,
-  Users,
-  Search,
-  RefreshCw,
-  AlertTriangle,
-  History,
-  Volume2,
-} from 'lucide-react';
+import { QrCode, Camera, CheckCircle, XCircle, Users, Search, RefreshCw, AlertTriangle, History, Volume2 } from 'lucide-react';
+import Select from '../../components/ui/Select';
+import PageHeader from '../../components/ui/PageHeader';
+import TextField from '../../components/ui/TextField';
+import { Alert, Spinner } from '../../components/ui/Feedback';
+import { formatCount, formatShortDateTime, formatTime } from '../../lib/format';
 
 export const CheckinScannerPage: React.FC = () => {
   const [events, setEvents] = useState<Event[]>([]);
@@ -286,288 +280,265 @@ export const CheckinScannerPage: React.FC = () => {
     }
   };
 
+  const verdictTone = !verdict
+    ? null
+    : verdict.result === 'ACCEPTED'
+    ? { bg: 'bg-success', icon: CheckCircle, title: 'Ingreso permitido' }
+    : verdict.reason === 'ALREADY_USED'
+    ? { bg: 'bg-warning', icon: AlertTriangle, title: 'Entrada ya usada' }
+    : { bg: 'bg-danger', icon: XCircle, title: 'Acceso denegado' };
+
+  const rejectionText = (v: CheckinScanResult) =>
+    v.reason === 'ALREADY_USED'
+      ? `Se registró ${v.first_used_at ? `a las ${formatTime(v.first_used_at)}` : 'anteriormente'}${
+          v.first_porter ? ` por ${v.first_porter}` : ''
+        }.`
+      : v.reason === 'EVENT_MISMATCH'
+      ? 'La entrada pertenece a otro evento.'
+      : v.reason === 'INVALID_CODE'
+      ? 'El código no existe o no es válido.'
+      : v.message || 'Entrada no autorizada.';
+
+  const selectedEvent = events.find((ev) => ev.id === selectedEventId);
+
   return (
-    <div className="min-h-screen py-6 px-4 sm:px-6 lg:px-8 max-w-2xl mx-auto">
-      {/* SEMÁFORO GIGANTE A PANTALLA COMPLETA */}
-      {verdict && (
+    <div className="page-container pb-16 md:pb-20">
+      {/* Resultado a pantalla completa */}
+      {verdict && verdictTone && (
         <div
-          className={`fixed inset-0 z-50 flex flex-col items-center justify-center p-6 text-center select-none cursor-pointer animate-in fade-in zoom-in duration-150 ${
-            verdict.result === 'ACCEPTED'
-              ? 'bg-emerald-600 text-white'
-              : 'bg-red-600 text-white'
-          }`}
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="verdict-title"
+          className={`fixed inset-0 z-[60] flex cursor-pointer select-none flex-col items-center justify-center p-6 text-center text-white ${verdictTone.bg}`}
           onClick={handleDismissVerdict}
         >
-          {/* Big Verdict Icon */}
-          <div className="mb-4">
-            {verdict.result === 'ACCEPTED' ? (
-              <CheckCircle className="w-28 h-28 sm:w-36 sm:h-36 mx-auto animate-bounce drop-shadow-lg" />
-            ) : (
-              <XCircle className="w-28 h-28 sm:w-36 sm:h-36 mx-auto animate-pulse drop-shadow-lg" />
-            )}
-          </div>
-
-          {/* Verdict Title */}
-          <h1 className="text-3xl sm:text-[44px] font-black uppercase tracking-tight leading-tight mb-2 drop-shadow">
-            {verdict.result === 'ACCEPTED' ? '¡INGRESO PERMITIDO!' : 'ACCESO DENEGADO'}
+          <verdictTone.icon
+            className="h-28 w-28 motion-safe:animate-[verdict-in_320ms_cubic-bezier(0.22,1,0.36,1)] sm:h-36 sm:w-36"
+            strokeWidth={2.2}
+            aria-hidden="true"
+          />
+          <h1
+            id="verdict-title"
+            className="mt-4 font-display text-h1 font-extrabold uppercase leading-none tracking-[-0.01em] sm:text-display"
+          >
+            {verdictTone.title}
           </h1>
 
-          {/* Huge Sector or Rejection Reason */}
           {verdict.result === 'ACCEPTED' ? (
-            <div className="my-4 space-y-3 max-w-md w-full">
-              <div className="px-6 py-4 rounded-2xl bg-white/20 backdrop-blur-md inline-block border border-white/30 w-full shadow-lg">
-                <span className="block text-xs uppercase font-extrabold tracking-widest text-emerald-100 mb-1">
-                  Sector de Acceso
-                </span>
-                <span className="text-4xl sm:text-6xl font-black uppercase tracking-tight block">
-                  {verdict.sector_name || 'GENERAL'}
+            <div className="mt-6 w-full max-w-md space-y-3">
+              <div className="rounded-2xl bg-white/15 px-6 py-5">
+                <span className="block text-sm font-semibold text-white/80">Sector</span>
+                <span className="block font-display text-display-sm font-extrabold uppercase leading-tight sm:text-display">
+                  {verdict.sector_name || 'General'}
                 </span>
               </div>
-              <div className="bg-black/20 backdrop-blur-sm rounded-xl p-3 border border-white/10 space-y-1">
-                <p className="text-lg sm:text-xl font-bold text-white">
-                  {verdict.customer_name || 'Titular de la Entrada'}
-                </p>
-                <p className="font-mono text-xs opacity-90 tracking-wider">
-                  Código: {verdict.ticket_code}
-                </p>
+              <div className="rounded-2xl bg-white/15 px-5 py-3">
+                <p className="text-xl font-bold">{verdict.customer_name || 'Titular de la entrada'}</p>
+                <p className="mt-0.5 font-mono text-sm text-white/85">{verdict.ticket_code}</p>
               </div>
             </div>
           ) : (
-            <div className="my-6 max-w-lg space-y-3 w-full">
-              <div className="p-5 rounded-2xl bg-black/40 backdrop-blur-md border border-white/20 shadow-xl">
-                <span className="block text-xs uppercase font-bold text-red-200 tracking-wider mb-2">
-                  Motivo de Rechazo
-                </span>
-                <p className="text-xl sm:text-2xl font-black uppercase tracking-tight text-white leading-snug">
-                  {verdict.reason === 'ALREADY_USED'
-                    ? `ENTRADA YA UTILIZADA ${
-                        verdict.first_used_at
-                          ? `A LAS ${new Date(verdict.first_used_at).toLocaleTimeString('es-ES')}`
-                          : ''
-                      } ${verdict.first_porter ? `(${verdict.first_porter})` : ''}`
-                    : verdict.reason === 'EVENT_MISMATCH'
-                    ? 'ENTRADA PERTENECE A OTRO EVENTO'
-                    : verdict.reason === 'INVALID_CODE'
-                    ? 'CÓDIGO INEXISTENTE / INVÁLIDO'
-                    : verdict.message || 'ENTRADA NO AUTORIZADA'}
-                </p>
-              </div>
+            <div className="mt-6 w-full max-w-lg space-y-3">
+              <p className="rounded-2xl bg-white/15 px-6 py-5 text-2xl font-bold leading-snug sm:text-h3">
+                {rejectionText(verdict)}
+              </p>
               {verdict.ticket_code && (
-                <p className="font-mono text-xs opacity-90">Código escaneado: {verdict.ticket_code}</p>
+                <p className="font-mono text-sm text-white/85">Código escaneado: {verdict.ticket_code}</p>
               )}
             </div>
           )}
 
-          {/* Dismiss CTA */}
-          <div className="mt-6 flex flex-col items-center gap-2" onClick={(e) => e.stopPropagation()}>
+          <div className="mt-8 flex flex-col items-center gap-2" onClick={(e) => e.stopPropagation()}>
             <button
+              type="button"
               onClick={handleDismissVerdict}
-              className="px-8 py-4 bg-white text-slate-900 hover:bg-slate-100 font-extrabold text-base sm:text-lg rounded-2xl shadow-2xl transition-transform active:scale-95 flex items-center space-x-2"
+              autoFocus
+              className="btn h-14 bg-white px-8 text-lg text-ink hover:bg-white/90 focus-visible:outline-white"
             >
-              <span>Escanear Siguiente Entrada</span>
+              Escanear siguiente
               {verdict.result === 'ACCEPTED' && countdown > 0 && (
-                <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold font-mono">
+                <span className="tabular rounded-full bg-success-soft px-2.5 py-0.5 text-sm font-bold text-success-deep">
                   {countdown}s
                 </span>
               )}
             </button>
-            <span className="text-[11px] opacity-75">o toca cualquier parte de la pantalla</span>
+            <span className="text-sm text-white/80">o toca cualquier parte de la pantalla</span>
           </div>
         </div>
       )}
 
-      {/* Normal Screen Header */}
-      <div className="space-y-4 mb-6">
-        <div className="flex items-center justify-between pb-4 border-b border-card-border">
-          <div className="flex items-center space-x-2.5">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center">
-              <QrCode className="w-6 h-6" />
-            </div>
-            <div>
-              <h1 className="text-xl font-extrabold text-white">Portería y Control de Acceso</h1>
-              <span className="text-[11px] font-semibold text-amber-400 uppercase tracking-wider">
-                Modo Escáner Móvil Ultrarrápido
-              </span>
-            </div>
-          </div>
+      <PageHeader
+        title="Control de puerta"
+        description="Escanea el código QR de cada entrada o escribe su código."
+        actions={
+          <span className="chip bg-surface text-muted-foreground shadow-raised">
+            <Volume2 className="h-4 w-4 text-brand" aria-hidden="true" />
+            Sonido activado
+          </span>
+        }
+      />
 
-          {/* Audio on indicator */}
-          <div className="flex items-center space-x-1 text-xs text-muted-foreground bg-card px-2.5 py-1 rounded-lg border border-card-border">
-            <Volume2 className="w-3.5 h-3.5 text-brand-light" />
-            <span>Audio ON</span>
-          </div>
-        </div>
+      <div className="mt-6 flex flex-col gap-6 lg:grid lg:grid-cols-12 lg:items-start">
+        {/* Evento y contador */}
+        <div className="contents lg:order-2 lg:col-span-5 lg:block lg:space-y-6">
+        <section className="card order-1 p-4 sm:p-5" aria-label="Evento en puerta">
+          <Select
+            label="Evento en puerta"
+            value={selectedEventId}
+            onChange={setSelectedEventId}
+            placeholder={events.length ? 'Selecciona un evento' : 'Cargando eventos…'}
+            disabled={events.length === 0}
+            options={events.map((ev) => ({
+              value: ev.id,
+              label: ev.title,
+              description: `${ev.venue} · ${formatShortDateTime(ev.event_date)}`,
+            }))}
+          />
+          {selectedEvent && (
+            <p className="mt-1.5 truncate text-label text-muted-foreground">
+              {selectedEvent.venue} · {formatShortDateTime(selectedEvent.event_date)}
+            </p>
+          )}
 
-        {/* Event Selector & Live Counter Top Bar */}
-        <div className="bg-card border border-card-border rounded-2xl p-4 space-y-3 shadow-lg">
-          <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1">
-              Seleccionar Evento en Puerta:
-            </label>
-            <select
-              value={selectedEventId}
-              onChange={(e) => setSelectedEventId(e.target.value)}
-              className="w-full px-3 py-2.5 bg-background border border-card-border rounded-xl text-white text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amber-500"
-            >
-              {events.map((ev) => (
-                <option key={ev.id} value={ev.id}>
-                  {ev.title} ({ev.venue})
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Live attendee counter */}
-          <div className="p-3 bg-amber-950/30 border border-amber-600/40 rounded-xl flex items-center justify-between">
-            <div className="flex items-center space-x-2 text-amber-300 text-xs font-bold">
-              <Users className="w-4 h-4" />
-              <span>Total Ingresados en Puerta:</span>
-            </div>
-            <span className="text-2xl font-black text-amber-400 font-mono">
-              {totalCheckedIn} personas
+          <div className="mt-4 flex items-center justify-between rounded-[14px] bg-success-soft px-4 py-3.5">
+            <span className="flex items-center gap-2 font-semibold text-success-deep">
+              <Users className="h-5 w-5" aria-hidden="true" />
+              Ingresados
+            </span>
+            <span className="tabular font-display text-h2 font-bold leading-none text-success-deep" aria-live="polite">
+              {formatCount(totalCheckedIn)}
             </span>
           </div>
-        </div>
-      </div>
+        </section>
 
-      {/* QR Camera Reader Box */}
-      <div className="bg-card border border-card-border rounded-2xl p-4 sm:p-6 shadow-xl space-y-4 mb-6 text-center">
-        <div className="flex items-center justify-between pb-3 border-b border-card-border">
-          <span className="text-xs uppercase font-extrabold text-white tracking-wider flex items-center space-x-1.5">
-            <Camera className="w-4 h-4 text-brand-light" />
-            <span>Lector de Cámara QR</span>
-          </span>
-
-          <button
-            onClick={isCameraActive ? stopCamera : startCamera}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
-              isCameraActive
-                ? 'bg-danger/20 text-danger border border-danger/40 hover:bg-danger/30'
-                : 'bg-emerald-600 text-white hover:bg-emerald-500 shadow-md shadow-emerald-600/20'
-            }`}
-          >
-            {isCameraActive ? 'Detener Cámara' : 'Activar Cámara'}
-          </button>
-        </div>
-
-        {cameraError && (
-          <div className="p-3 bg-warning/10 border border-warning/30 rounded-xl text-warning text-xs flex items-center space-x-2 text-left">
-            <AlertTriangle className="w-4 h-4 flex-shrink-0" />
-            <span>{cameraError}</span>
+        {/* Historial */}
+        <section className="card order-4 p-4 sm:p-5" aria-labelledby="history-title">
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="history-title" className="flex items-center gap-2 font-display text-h4 font-extrabold tracking-[-0.02em]">
+              <History className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+              Últimos escaneos
+            </h2>
+            <button
+              type="button"
+              onClick={() => selectedEventId && loadEventStatsAndHistory(selectedEventId)}
+              className="btn btn-sm px-3 text-muted-foreground hover:bg-canvas hover:text-foreground"
+            >
+              <RefreshCw className="h-4 w-4" aria-hidden="true" />
+              Recargar
+            </button>
           </div>
-        )}
 
-        {/* Viewfinder container */}
-        <div className="relative w-full aspect-square max-w-[320px] mx-auto rounded-2xl overflow-hidden bg-black border-2 border-slate-700 flex flex-col items-center justify-center">
-          <div id="qr-reader-container" className="w-full h-full" />
-
-          {!isCameraActive && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950 p-6 space-y-3">
-              <QrCode className="w-16 h-16 text-slate-700 animate-pulse" />
-              <p className="text-xs text-muted-foreground text-center">
-                Presiona "Activar Cámara" para enfocar los códigos QR de los boletos.
-              </p>
-              <button
-                onClick={startCamera}
-                className="px-4 py-2 bg-brand text-white text-xs font-bold rounded-xl shadow-lg"
-              >
-                Encender Cámara
-              </button>
-            </div>
-          )}
-
-          {/* Animated laser line when camera active */}
-          {isCameraActive && (
-            <div className="pointer-events-none absolute left-0 right-0 h-1 bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_15px_#10B981] animate-scan-laser" />
-          )}
-        </div>
-      </div>
-
-      {/* Manual Fallback Field */}
-      <div className="bg-card border border-card-border rounded-2xl p-5 shadow-xl space-y-3 mb-6">
-        <span className="text-xs font-bold text-white uppercase tracking-wider block">
-          Entrada Manual de Respaldo
-        </span>
-        <p className="text-xs text-muted-foreground">
-          Si la pantalla del celular está rota o el código QR está deteriorado, escribe el código alfanumérico:
-        </p>
-
-        <form onSubmit={handleManualSubmit} className="flex gap-2">
-          <input
-            type="text"
-            value={manualCode}
-            onChange={(e) => setManualCode(e.target.value.toUpperCase())}
-            placeholder="Ej. EY-ROCK-8X4N2Q"
-            className="flex-1 px-4 py-2.5 bg-background border border-card-border rounded-xl text-white font-mono text-xs uppercase focus:outline-none focus:ring-2 focus:ring-brand"
-          />
-          <button
-            type="submit"
-            disabled={!manualCode.trim() || isProcessing}
-            className="px-4 py-2.5 bg-brand hover:bg-brand-hover disabled:bg-slate-800 disabled:text-slate-500 text-white text-xs font-bold rounded-xl shadow-md transition-colors flex items-center space-x-1"
-          >
-            {isProcessing ? (
-              <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-            ) : (
-              <Search className="w-4 h-4" />
-            )}
-            <span>Verificar</span>
-          </button>
-        </form>
-      </div>
-
-      {/* Recent Scans History */}
-      <div className="bg-card border border-card-border rounded-2xl p-5 shadow-xl space-y-3">
-        <div className="flex items-center justify-between pb-2 border-b border-card-border">
-          <span className="text-xs font-bold text-white uppercase tracking-wider flex items-center space-x-1.5">
-            <History className="w-3.5 h-3.5 text-brand-light" />
-            <span>Últimos Escaneos en Puerta</span>
-          </span>
-          <button
-            onClick={() => selectedEventId && loadEventStatsAndHistory(selectedEventId)}
-            className="text-[11px] text-muted-foreground hover:text-white flex items-center space-x-1"
-          >
-            <RefreshCw className="w-3 h-3" />
-            <span>Recargar</span>
-          </button>
-        </div>
-
-        {recentScans.length > 0 ? (
-          <div className="space-y-2">
-            {recentScans.slice(0, 5).map((scan) => (
-              <div
-                key={scan.id}
-                className="p-2.5 bg-background/50 rounded-xl border border-card-border flex items-center justify-between text-xs"
-              >
-                <div className="space-y-0.5">
-                  <div className="flex items-center space-x-2">
-                    <span className="font-mono font-bold text-white">{scan.ticket_code}</span>
-                    <span className="text-muted-foreground">
-                      {scan.customer_name || 'Asistente'}
+          {recentScans.length > 0 ? (
+            <ul className="mt-4 divide-y divide-line">
+              {recentScans.slice(0, 5).map((scan) => {
+                const accepted = scan.status === 'ACCEPTED';
+                return (
+                  <li key={scan.id} className="flex items-center justify-between gap-3 py-3">
+                    <div className="min-w-0">
+                      <p className="flex flex-wrap items-baseline gap-x-2">
+                        <span className="font-mono text-sm font-semibold text-foreground">{scan.ticket_code}</span>
+                        <span className="truncate text-sm text-muted-foreground">{scan.customer_name || 'Asistente'}</span>
+                      </p>
+                      <p className="mt-0.5 text-label text-muted-foreground">
+                        {formatTime(scan.checked_in_at)} · {scan.sector_name || 'General'}
+                      </p>
+                    </div>
+                    <span
+                      className={`chip h-7 shrink-0 px-2.5 text-xs ${
+                        accepted ? 'bg-success-soft text-success-deep' : 'bg-danger-soft text-danger'
+                      }`}
+                    >
+                      {accepted ? 'Aceptada' : 'Rechazada'}
                     </span>
-                  </div>
-                  <span className="text-[10px] text-slate-500">
-                    {new Date(scan.checked_in_at).toLocaleTimeString('es-ES')} - Sector:{' '}
-                    {scan.sector_name || 'General'}
-                  </span>
-                </div>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="mt-4 rounded-[14px] bg-canvas p-4 text-center text-sm text-muted-foreground">
+              Todavía no hay escaneos para este evento.
+            </p>
+          )}
+        </section>
+        </div>
 
-                <span
-                  className={`px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider ${
-                    scan.status === 'ACCEPTED'
-                      ? 'bg-emerald-950 text-emerald-400 border border-emerald-700/50'
-                      : 'bg-danger/20 text-danger border border-danger/40'
-                  }`}
-                >
-                  {scan.status}
-                </span>
+        {/* Escáner */}
+        <div className="contents lg:order-1 lg:col-span-7 lg:block lg:space-y-6">
+          <section className="card order-2 p-4 sm:p-6" aria-labelledby="scanner-title">
+            <div className="flex items-center justify-between gap-3">
+              <h2 id="scanner-title" className="flex items-center gap-2 font-display text-h4 font-extrabold tracking-[-0.02em]">
+                <Camera className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+                Lector QR
+              </h2>
+              {isCameraActive && (
+                <button type="button" onClick={stopCamera} className="btn-secondary btn-sm">
+                  Detener cámara
+                </button>
+              )}
+            </div>
+
+            {cameraError && (
+              <Alert tone="warning" className="mt-4">
+                {cameraError}
+              </Alert>
+            )}
+
+            {/* Visor */}
+            <div className={`relative mx-auto mt-5 aspect-square w-full max-w-[360px] overflow-hidden rounded-[20px] ${isCameraActive ? 'bg-ink' : 'bg-canvas'}`}>
+              <div id="qr-reader-container" className="h-full w-full" />
+
+
+              {!isCameraActive && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-8 text-center">
+                  <QrCode className="h-16 w-16 text-muted-foreground" aria-hidden="true" />
+                  <p className="max-w-[24ch] text-sm text-muted-foreground">
+                    Activa la cámara y apunta al código QR de la entrada.
+                  </p>
+                  <button type="button" onClick={startCamera} className="btn-primary">
+                    <Camera className="h-4 w-4" aria-hidden="true" />
+                    Activar cámara
+                  </button>
+                </div>
+              )}
+
+              {/* Esquinas del encuadre */}
+              <div aria-hidden="true" className="pointer-events-none absolute inset-6">
+                {['left-0 top-0 border-l-4 border-t-4 rounded-tl-xl', 'right-0 top-0 border-r-4 border-t-4 rounded-tr-xl', 'bottom-0 left-0 border-b-4 border-l-4 rounded-bl-xl', 'bottom-0 right-0 border-b-4 border-r-4 rounded-br-xl'].map((c) => (
+                  <span key={c} className={`absolute h-10 w-10 ${isCameraActive ? 'border-white' : 'border-foreground/15'} ${c}`} />
+                ))}
               </div>
-            ))}
-          </div>
-        ) : (
-          <p className="text-xs text-muted-foreground italic text-center py-3">
-            Aún no hay escaneos registrados para este espectáculo.
-          </p>
-        )}
+              {isCameraActive && (
+                <div className="pointer-events-none absolute inset-x-8 h-0.5 rounded-full bg-brand animate-scan-laser" aria-hidden="true" />
+              )}
+            </div>
+          </section>
+
+          <section className="card order-3 p-4 sm:p-6" aria-labelledby="manual-title">
+            <h2 id="manual-title" className="font-display text-h4 font-extrabold tracking-[-0.02em]">
+              Ingreso manual
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Si la pantalla está rota o el QR está dañado, escribe el código de la entrada.
+            </p>
+            <form onSubmit={handleManualSubmit} className="mt-4 flex items-end gap-2">
+              <TextField
+                label="Código de la entrada"
+                value={manualCode}
+                onChange={(e) => setManualCode(e.target.value.toUpperCase())}
+                placeholder="EY-100-001"
+                autoComplete="off"
+                autoCapitalize="characters"
+                spellCheck={false}
+                className="flex-1 [&_input]:font-mono [&_input]:uppercase"
+              />
+              <button type="submit" disabled={!manualCode.trim() || isProcessing} className="btn-primary shrink-0">
+                {isProcessing ? <Spinner /> : <Search className="h-4 w-4" aria-hidden="true" />}
+                Verificar
+              </button>
+            </form>
+          </section>
+        </div>
+
       </div>
     </div>
   );

@@ -1,15 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import eventsApi from '../../api/events.api';
-import { Event } from '../../types';
-import {
-  Edit,
-  ChevronLeft,
-  Save,
-  AlertCircle,
-  Calendar,
-  MapPin,
-} from 'lucide-react';
+import { ChevronLeft, Save } from 'lucide-react';
+import PageHeader from '../../components/ui/PageHeader';
+import { Alert, Spinner } from '../../components/ui/Feedback';
+import { EventInfoFields, EventPreview, type EventInfoValues } from '../../components/organizer/EventFormParts';
 
 export const EditEventPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -80,127 +75,73 @@ export const EditEventPage: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center space-y-4">
-        <div className="w-12 h-12 border-4 border-brand border-t-transparent rounded-full animate-spin" />
-        <p className="text-sm text-muted-foreground animate-pulse">Cargando datos del evento...</p>
+      <div className="page-container py-8" aria-busy="true" aria-label="Cargando evento">
+        <div className="h-9 w-72 animate-pulse rounded-lg bg-surface-sunken" />
+        <div className="mt-8 grid gap-8 lg:grid-cols-12">
+          <div className="card h-[520px] animate-pulse lg:col-span-8" />
+          <div className="card h-80 animate-pulse lg:col-span-4" />
+        </div>
       </div>
     );
   }
 
+  const infoValues: EventInfoValues = { title, eventDate, venue, imageUrl, description };
+  const setInfo = (field: keyof EventInfoValues, value: string) => {
+    const setters: Record<keyof EventInfoValues, (v: string) => void> = {
+      title: setTitle,
+      eventDate: setEventDate,
+      venue: setVenue,
+      imageUrl: setImageUrl,
+      description: setDescription,
+    };
+    setters[field](value);
+  };
+
   return (
-    <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
-      {/* Navigation back */}
-      <div className="mb-6">
-        <Link
-          to="/organizer/events"
-          className="inline-flex items-center space-x-1.5 text-xs font-semibold text-muted-foreground hover:text-white transition-colors"
-        >
-          <ChevronLeft className="w-4 h-4" />
-          <span>Volver a Mis Eventos</span>
-        </Link>
-      </div>
-
-      <div className="mb-8">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight flex items-center space-x-2">
-          <Edit className="w-7 h-7 text-emerald-400" />
-          <span>Editar Información del Evento</span>
-        </h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          Actualiza los datos informativos, afiche o recinto del evento.
-        </p>
-      </div>
-
-      {errorMessage && (
-        <div className="mb-8 p-4 bg-danger/10 border border-danger/30 rounded-xl text-danger text-sm flex items-center space-x-3">
-          <AlertCircle className="w-5 h-5 flex-shrink-0" />
-          <span>{errorMessage}</span>
-        </div>
-      )}
-
-      <form onSubmit={handleSubmit} className="bg-card border border-card-border rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl">
-        <div className="space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-              Título del Evento *
-            </label>
-            <input
-              type="text"
-              required
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className="w-full px-4 py-2.5 bg-background border border-card-border rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                Fecha y Hora del Evento *
-              </label>
-              <input
-                type="datetime-local"
-                required
-                value={eventDate}
-                onChange={(e) => setEventDate(e.target.value)}
-                className="w-full px-4 py-2.5 bg-background border border-card-border rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                Recinto / Dirección *
-              </label>
-              <input
-                type="text"
-                required
-                value={venue}
-                onChange={(e) => setVenue(e.target.value)}
-                className="w-full px-4 py-2.5 bg-background border border-card-border rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-              URL de Imagen / Afiche
-            </label>
-            <input
-              type="url"
-              value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
-              className="w-full px-4 py-2.5 bg-background border border-card-border rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-              Descripción del Evento
-            </label>
-            <textarea
-              rows={4}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className="w-full px-4 py-2.5 bg-background border border-card-border rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-            />
-          </div>
-        </div>
-
-        <div className="pt-4 border-t border-card-border flex justify-end space-x-3">
+    <div className="page-container pb-16 md:pb-20">
+      <PageHeader
+        title="Editar evento"
+        description="Actualiza la información pública, la imagen o el recinto del evento."
+        before={
           <Link
             to="/organizer/events"
-            className="px-5 py-2.5 bg-surface-elevated hover:bg-slate-700 text-slate-300 text-sm font-semibold rounded-xl transition-colors"
+            className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
           >
-            Cancelar
+            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+            Volver a mis eventos
           </Link>
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="inline-flex items-center space-x-2 px-6 py-2.5 bg-brand hover:bg-brand-hover text-white text-sm font-bold rounded-xl shadow-lg shadow-brand/20 transition-all"
-          >
-            <Save className="w-4 h-4" />
-            <span>Guardar Cambios</span>
-          </button>
-        </div>
+        }
+      />
+
+      {errorMessage && (
+        <Alert tone="danger" className="mt-6">
+          {errorMessage}
+        </Alert>
+      )}
+
+      <form onSubmit={handleSubmit} className="mt-8 grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+        <section className="card p-5 sm:p-8 lg:col-span-8" aria-labelledby="info-title">
+          <h2 id="info-title" className="font-display text-h4 font-extrabold tracking-[-0.02em]">
+            Información general
+          </h2>
+          <p className="mb-6 mt-1 text-sm text-muted-foreground">
+            Lo que verá el público en la cartelera y en el detalle del evento.
+          </p>
+          <EventInfoFields values={infoValues} onChange={setInfo} />
+        </section>
+
+        <aside className="space-y-6 lg:sticky lg:top-24 lg:col-span-4">
+          <EventPreview values={infoValues} />
+          <div className="card flex flex-col gap-3 p-5">
+            <button type="submit" disabled={isSubmitting} className="btn-primary w-full">
+              {isSubmitting ? <Spinner /> : <Save className="h-4 w-4" aria-hidden="true" />}
+              Guardar cambios
+            </button>
+            <Link to="/organizer/events" className="btn-secondary w-full">
+              Cancelar
+            </Link>
+          </div>
+        </aside>
       </form>
     </div>
   );
