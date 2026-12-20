@@ -1,5 +1,5 @@
 # ==============================================================================
-# Dockerfile: Frontend Web React + Vite (Alpine Multi-Stage con Nginx)
+# Dockerfile: Frontend Web React + Vite (Multi-Stage con Nginx Stable Alpine Slim)
 # ==============================================================================
 
 # Etapa 1: Compilación de estáticos con Vite
@@ -29,8 +29,8 @@ ENV VITE_API_URL=$VITE_API_URL \
 
 RUN npm run build
 
-# Etapa 2: Servidor web ultraligero con Nginx
-FROM nginx:alpine AS runner
+# Etapa 2: Servidor web ultraligero Nginx Stable Alpine Slim (~8 MB comprimidos)
+FROM nginx:stable-alpine-slim AS runner
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /app/dist /usr/share/nginx/html
@@ -39,5 +39,13 @@ EXPOSE 80
 
 HEALTHCHECK --interval=15s --timeout=3s --start-period=5s --retries=3 \
   CMD wget -qO- http://127.0.0.1/ || exit 1
+
+RUN apk add --no-cache libcap \
+    && setcap 'cap_net_bind_service=+ep' /usr/sbin/nginx \
+    && chown -R nginx:nginx /var/cache/nginx /var/log/nginx /etc/nginx/conf.d \
+    && touch /var/run/nginx.pid \
+    && chown nginx:nginx /var/run/nginx.pid
+
+USER nginx
 
 CMD ["nginx", "-g", "daemon off;"]
