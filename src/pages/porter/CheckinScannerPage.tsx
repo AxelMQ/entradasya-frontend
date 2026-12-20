@@ -3,7 +3,8 @@ import eventsApi from '../../api/events.api';
 import checkinApi from '../../api/checkin.api';
 import { Event, CheckinScanResult, CheckinHistoryItem } from '../../types';
 import { Html5Qrcode } from 'html5-qrcode';
-import { QrCode, Camera, CheckCircle, XCircle, Users, Search, RefreshCw, AlertTriangle, History, Volume2, ChevronDown } from 'lucide-react';
+import { QrCode, Camera, CheckCircle, XCircle, Users, Search, RefreshCw, AlertTriangle, History, Volume2 } from 'lucide-react';
+import Select from '../../components/ui/Select';
 import PageHeader from '../../components/ui/PageHeader';
 import TextField from '../../components/ui/TextField';
 import { Alert, Spinner } from '../../components/ui/Feedback';
@@ -381,24 +382,18 @@ export const CheckinScannerPage: React.FC = () => {
         {/* Evento y contador */}
         <div className="contents lg:order-2 lg:col-span-5 lg:block lg:space-y-6">
         <section className="card order-1 p-4 sm:p-5" aria-label="Evento en puerta">
-          <label htmlFor="event-select" className="mb-1.5 block text-sm font-semibold text-foreground">
-            Evento en puerta
-          </label>
-          <div className="relative">
-            <select
-              id="event-select"
-              value={selectedEventId}
-              onChange={(e) => setSelectedEventId(e.target.value)}
-              className="h-[46px] w-full appearance-none rounded-[10px] border border-line bg-surface pl-4 pr-10 text-body font-medium text-foreground hover:border-foreground/30 focus:border-brand focus:outline-none focus:ring-[3px] focus:ring-brand-soft"
-            >
-              {events.map((ev) => (
-                <option key={ev.id} value={ev.id}>
-                  {ev.title}
-                </option>
-              ))}
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-          </div>
+          <Select
+            label="Evento en puerta"
+            value={selectedEventId}
+            onChange={setSelectedEventId}
+            placeholder={events.length ? 'Selecciona un evento' : 'Cargando eventos…'}
+            disabled={events.length === 0}
+            options={events.map((ev) => ({
+              value: ev.id,
+              label: ev.title,
+              description: `${ev.venue} · ${formatShortDateTime(ev.event_date)}`,
+            }))}
+          />
           {selectedEvent && (
             <p className="mt-1.5 truncate text-label text-muted-foreground">
               {selectedEvent.venue} · {formatShortDateTime(selectedEvent.event_date)}
