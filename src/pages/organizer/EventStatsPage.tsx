@@ -3,18 +3,10 @@ import { useParams, Link } from 'react-router-dom';
 import eventsApi from '../../api/events.api';
 import ordersApi from '../../api/orders.api';
 import { Event, EventSalesReport } from '../../types';
-import {
-  TrendingUp,
-  DollarSign,
-  Ticket,
-  Users,
-  ChevronLeft,
-  Calendar,
-  MapPin,
-  AlertCircle,
-  RefreshCw,
-  PieChart,
-} from 'lucide-react';
+import { ChevronLeft, Calendar, MapPin, AlertCircle, RefreshCw } from 'lucide-react';
+import PageHeader, { EmptyState } from '../../components/ui/PageHeader';
+import { formatCount, formatMoney, formatShortDateTime } from '../../lib/format';
+import { eventStatus } from '../../lib/status';
 
 export const EventStatsPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -52,225 +44,213 @@ export const EventStatsPage: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center space-y-4">
-        <div className="w-12 h-12 border-4 border-success border-t-transparent rounded-full animate-spin" />
-        <p className="text-sm text-muted-foreground animate-pulse">Calculando métricas de ventas y aforo...</p>
+      <div className="page-container py-8" aria-busy="true" aria-label="Cargando estadísticas">
+        <div className="h-9 w-80 animate-pulse rounded-lg bg-surface-sunken" />
+        <div className="card mt-8 h-44 animate-pulse" />
+        <div className="card mt-6 h-72 animate-pulse" />
       </div>
     );
   }
 
   if (error || !event) {
     return (
-      <div className="max-w-md mx-auto my-20 p-8 bg-card border border-card-border rounded-2xl text-center">
-        <AlertCircle className="w-12 h-12 text-danger mx-auto mb-4" />
-        <h2 className="text-xl font-bold text-foreground mb-2">Evento no encontrado</h2>
-        <p className="text-sm text-muted-foreground mb-6">{error || 'No se pudieron recuperar las métricas.'}</p>
-        <Link to="/organizer/events" className="px-5 py-2.5 bg-brand text-white text-sm font-semibold rounded-xl">
-          Volver a Mis Eventos
-        </Link>
+      <div className="page-container py-16">
+        <EmptyState
+          icon={AlertCircle}
+          tone="danger"
+          title="Evento no encontrado"
+          body={error || 'No se pudieron recuperar las métricas.'}
+          action={
+            <Link to="/organizer/events" className="btn-primary">
+              Volver a mis eventos
+            </Link>
+          }
+        />
       </div>
     );
   }
 
-  // Calculate totals from event sectors or salesReport
+  // Totales desde el reporte de ventas o, si no está, desde los sectores del evento
   const totalCapacity = event.sectors?.reduce((acc, s) => acc + (s.capacity || 0), 0) || 0;
   const availableSpots = event.sectors?.reduce((acc, s) => acc + (s.available_spots || 0), 0) || 0;
-  const computedSold = salesReport?.total_tickets_sold !== undefined ? salesReport.total_tickets_sold : Math.max(0, totalCapacity - availableSpots);
-  const computedRevenue = salesReport?.total_revenue !== undefined ? Number(salesReport.total_revenue) : (
-    event.sectors?.reduce((acc, s) => {
-      const soldSector = Math.max(0, s.capacity - s.available_spots);
-      return acc + (soldSector * Number(s.price));
-    }, 0) || 0
-  );
+  const computedSold =
+    salesReport?.total_tickets_sold !== undefined ? salesReport.total_tickets_sold : Math.max(0, totalCapacity - availableSpots);
+  const computedRevenue =
+    salesReport?.total_revenue !== undefined
+      ? Number(salesReport.total_revenue)
+      : event.sectors?.reduce((acc, s) => {
+          const soldSector = Math.max(0, s.capacity - s.available_spots);
+          return acc + soldSector * Number(s.price);
+        }, 0) || 0;
 
   const percentOccupancy = totalCapacity > 0 ? Math.round((computedSold / totalCapacity) * 100) : 0;
+  const status = eventStatus(event.status);
+
+  const sectorRows = (event.sectors ?? []).map((sector) => {
+    const matchingSales = salesReport?.sectors?.find((s) => s.sector_id === sector.id);
+    const sold = matchingSales ? matchingSales.tickets_sold : Math.max(0, sector.capacity - sector.available_spots);
+    const revenue = matchingSales ? Number(matchingSales.revenue) : sold * Number(sector.price);
+    const pct = sector.capacity > 0 ? Math.round((sold / sector.capacity) * 100) : 0;
+    return { sector, sold, revenue, pct };
+  });
+
+  const metrics = [
+    { label: 'Recaudación', value: formatMoney(computedRevenue), hint: 'Ingresos por venta de entradas' },
+    { label: 'Entradas vendidas', value: formatCount(computedSold), hint: `de ${formatCount(totalCapacity)} de aforo` },
+    { label: 'Disponibles', value: formatCount(availableSpots), hint: 'Todavía a la venta' },
+    ...(salesReport?.total_orders !== undefined
+      ? [{ label: 'Órdenes', value: formatCount(salesReport.total_orders), hint: 'Compras registradas' }]
+      : []),
+  ];
 
   return (
-    <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
-      {/* Navigation back */}
-      <div className="mb-6">
-        <Link
-          to="/organizer/events"
-          className="inline-flex items-center space-x-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
-        >
-          <ChevronLeft className="w-4 h-4" />
-          <span>Volver al Panel del Productor</span>
-        </Link>
-      </div>
-
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 mb-8 border-b border-card-border gap-4">
-        <div>
-          <span className="text-xs uppercase font-extrabold tracking-wider text-brand-light">
-            Dashboard de Rendimiento Financiero
+    <div className="page-container pb-16 md:pb-20">
+      <PageHeader
+        title={event.title}
+        description={
+          <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span className={`chip h-7 px-2.5 text-xs ${status.className}`}>{status.label}</span>
+            <span className="flex items-center gap-1.5">
+              <Calendar className="h-4 w-4" aria-hidden="true" />
+              {formatShortDateTime(event.event_date)}
+            </span>
+            <span className="flex items-center gap-1.5">
+              <MapPin className="h-4 w-4" aria-hidden="true" />
+              {event.venue}
+            </span>
           </span>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight mt-1">
-            {event.title}
-          </h1>
-          <div className="flex items-center space-x-4 text-xs text-muted-foreground mt-2">
-            <span className="flex items-center space-x-1">
-              <MapPin className="w-3.5 h-3.5 text-brand-light" />
-              <span>{event.venue}</span>
-            </span>
-            <span className="flex items-center space-x-1">
-              <Calendar className="w-3.5 h-3.5 text-brand-light" />
-              <span>{new Date(event.event_date).toLocaleString('es-ES')}</span>
-            </span>
+        }
+        before={
+          <Link
+            to="/organizer/events"
+            className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+            Volver a mis eventos
+          </Link>
+        }
+        actions={
+          <button type="button" onClick={fetchStats} className="btn-secondary btn-sm">
+            <RefreshCw className="h-4 w-4" aria-hidden="true" />
+            Actualizar
+          </button>
+        }
+      />
+
+      {/* Resumen */}
+      <section className="card mt-8 p-5 sm:p-8" aria-labelledby="summary-title">
+        <h2 id="summary-title" className="sr-only">
+          Resumen de ventas
+        </h2>
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-4 lg:divide-x lg:divide-line">
+          {metrics.map((m, i) => (
+            <div key={m.label} className={i > 0 ? 'lg:pl-6' : ''}>
+              <dt className="text-sm font-semibold text-muted-foreground">{m.label}</dt>
+              <dd className="tabular mt-1 font-display text-[26px] font-bold leading-tight tracking-[-0.01em] md:text-[30px]">
+                {m.value}
+              </dd>
+              <dd className="mt-0.5 text-[13px] text-muted-foreground">{m.hint}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <div className="mt-8 border-t border-line pt-6">
+          <div className="flex items-baseline justify-between">
+            <p className="font-semibold text-foreground">Ocupación del aforo</p>
+            <p className="tabular font-display text-[22px] font-bold">{percentOccupancy}%</p>
+          </div>
+          <div
+            className="mt-3 h-3 overflow-hidden rounded-full bg-surface-sunken"
+            role="progressbar"
+            aria-valuenow={percentOccupancy}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="Ocupación del aforo"
+          >
+            <div className="h-full rounded-full bg-brand" style={{ width: `${Math.min(100, percentOccupancy)}%` }} />
           </div>
         </div>
+      </section>
 
-        <button
-          onClick={fetchStats}
-          className="self-start sm:self-auto flex items-center space-x-1.5 px-3.5 py-2 bg-card border border-card-border rounded-xl text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-elevated transition-colors"
-        >
-          <RefreshCw className="w-4 h-4" />
-          <span>Actualizar Datos</span>
-        </button>
-      </div>
+      {/* Desglose por sector */}
+      <section className="card mt-6 p-5 sm:p-8" aria-labelledby="sectors-title">
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 id="sectors-title" className="font-display text-[22px] font-extrabold tracking-[-0.02em]">
+            Ventas por sector
+          </h2>
+          <span className="text-sm text-muted-foreground">
+            {sectorRows.length} {sectorRows.length === 1 ? 'sector' : 'sectores'}
+          </span>
+        </div>
 
-      {/* Top KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
-        {/* Recaudación Total */}
-        <div className="bg-card border border-card-border rounded-2xl p-6 shadow-xl relative overflow-hidden">
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              Recaudación Total
-            </span>
-            <div className="w-10 h-10 rounded-xl bg-success-soft/60 text-success border border-success/50 flex items-center justify-center">
-              <DollarSign className="w-5 h-5" />
-            </div>
-          </div>
-          <p className="text-3xl font-extrabold text-foreground">
-            BOB {computedRevenue.toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+        {sectorRows.length === 0 ? (
+          <p className="mt-6 rounded-[14px] bg-canvas p-4 text-sm text-muted-foreground">
+            Este evento todavía no tiene sectores configurados.
           </p>
-          <span className="text-[11px] text-success font-medium mt-1 inline-block">
-            Ingresos netos por venta de boletos
-          </span>
-        </div>
-
-        {/* Boletos Vendidos */}
-        <div className="bg-card border border-card-border rounded-2xl p-6 shadow-xl">
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              Boletos Vendidos
-            </span>
-            <div className="w-10 h-10 rounded-xl bg-brand/10 text-brand-light border border-brand/30 flex items-center justify-center">
-              <Ticket className="w-5 h-5" />
-            </div>
-          </div>
-          <p className="text-3xl font-extrabold text-foreground">
-            {computedSold} <span className="text-lg text-muted-foreground font-normal">/ {totalCapacity}</span>
-          </p>
-          <div className="mt-3">
-            <div className="w-full bg-surface-sunken h-2 rounded-full overflow-hidden">
-              <div
-                className="bg-brand h-full rounded-full transition-all duration-500"
-                style={{ width: `${Math.min(100, percentOccupancy)}%` }}
-              />
-            </div>
-            <span className="text-[11px] text-brand-light font-bold mt-1 inline-block">
-              {percentOccupancy}% del aforo total colocado
-            </span>
-          </div>
-        </div>
-
-        {/* Cupos Restantes */}
-        <div className="bg-card border border-card-border rounded-2xl p-6 shadow-xl">
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              Cupos Disponibles
-            </span>
-            <div className="w-10 h-10 rounded-xl bg-surface-elevated text-muted-foreground border border-card-border flex items-center justify-center">
-              <Users className="w-5 h-5" />
-            </div>
-          </div>
-          <p className="text-3xl font-extrabold text-foreground">
-            {availableSpots}
-          </p>
-          <span className="text-[11px] text-muted-foreground font-medium mt-1 inline-block">
-            Entradas aún disponibles para el público
-          </span>
-        </div>
-      </div>
-
-      {/* Breakdown by Sector Table */}
-      <div className="bg-card border border-card-border rounded-2xl p-6 sm:p-8 shadow-xl space-y-6">
-        <div className="flex items-center justify-between border-b border-card-border pb-4">
-          <div className="flex items-center space-x-2">
-            <PieChart className="w-5 h-5 text-brand-light" />
-            <h2 className="text-lg font-bold text-foreground">Desglose Detallado por Sector</h2>
-          </div>
-          <span className="text-xs text-muted-foreground">
-            {event.sectors?.length || 0} sectores
-          </span>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs sm:text-sm">
-            <thead>
-              <tr className="border-b border-card-border text-muted-foreground uppercase text-[10px] tracking-wider font-semibold">
-                <th className="py-3 px-4">Sector</th>
-                <th className="py-3 px-4">Precio Unitario</th>
-                <th className="py-3 px-4 text-center">Capacidad Total</th>
-                <th className="py-3 px-4 text-center">Vendidos</th>
-                <th className="py-3 px-4 text-center">Disponibles</th>
-                <th className="py-3 px-4 text-center">% Ocupación</th>
-                <th className="py-3 px-4 text-right">Recaudación</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-card-border/60">
-              {event.sectors && event.sectors.length > 0 ? (
-                event.sectors.map((sector) => {
-                  const matchingSales = salesReport?.sectors?.find((s) => s.sector_id === sector.id);
-                  const soldCount = matchingSales ? matchingSales.tickets_sold : Math.max(0, sector.capacity - sector.available_spots);
-                  const secRevenue = matchingSales ? Number(matchingSales.revenue) : soldCount * Number(sector.price);
-                  const secPercent = sector.capacity > 0 ? Math.round((soldCount / sector.capacity) * 100) : 0;
-
-                  return (
-                    <tr key={sector.id} className="hover:bg-surface-elevated/30 transition-colors">
-                      <td className="py-4 px-4 font-bold text-foreground">
+        ) : (
+          <>
+            {/* Tabla (escritorio) */}
+            <div className="mt-6 hidden overflow-x-auto md:block">
+              <table className="w-full text-left text-[15px]">
+                <thead>
+                  <tr className="border-b border-line text-[13px] text-muted-foreground">
+                    <th scope="col" className="pb-3 pr-4 font-semibold">Sector</th>
+                    <th scope="col" className="pb-3 pr-4 text-right font-semibold">Precio</th>
+                    <th scope="col" className="w-[34%] pb-3 pr-4 font-semibold">Vendidas / aforo</th>
+                    <th scope="col" className="pb-3 pr-4 text-right font-semibold">Disponibles</th>
+                    <th scope="col" className="pb-3 text-right font-semibold">Recaudación</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {sectorRows.map(({ sector, sold, revenue, pct }) => (
+                    <tr key={sector.id}>
+                      <th scope="row" className="py-4 pr-4 font-bold text-foreground">
                         {sector.name}
+                      </th>
+                      <td className="tabular py-4 pr-4 text-right text-muted-foreground">{formatMoney(sector.price)}</td>
+                      <td className="py-4 pr-4">
+                        <div className="flex items-center gap-3">
+                          <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-sunken">
+                            <div className="h-full rounded-full bg-brand" style={{ width: `${Math.min(100, pct)}%` }} />
+                          </div>
+                          <span className="tabular w-[7.5rem] shrink-0 text-right text-sm">
+                            <span className="font-semibold text-foreground">{formatCount(sold)}</span>
+                            <span className="text-muted-foreground"> / {formatCount(sector.capacity)}</span>
+                          </span>
+                          <span className="tabular w-11 shrink-0 text-right text-sm font-bold">{pct}%</span>
+                        </div>
                       </td>
-                      <td className="py-4 px-4 font-mono text-muted-foreground">
-                        BOB {Number(sector.price).toFixed(2)}
-                      </td>
-                      <td className="py-4 px-4 text-center text-muted-foreground">
-                        {sector.capacity}
-                      </td>
-                      <td className="py-4 px-4 text-center font-bold text-foreground">
-                        {soldCount}
-                      </td>
-                      <td className="py-4 px-4 text-center text-muted-foreground">
-                        {sector.available_spots}
-                      </td>
-                      <td className="py-4 px-4 text-center">
-                        <span className={`inline-block px-2 py-0.5 rounded text-[11px] font-bold ${
-                          secPercent >= 90
-                            ? 'bg-danger/20 text-danger'
-                            : secPercent >= 50
-                            ? 'bg-brand/20 text-brand-light'
-                            : 'bg-surface-elevated text-muted-foreground'
-                        }`}>
-                          {secPercent}%
-                        </span>
-                      </td>
-                      <td className="py-4 px-4 text-right font-extrabold text-foreground font-mono">
-                        BOB {secRevenue.toFixed(2)}
-                      </td>
+                      <td className="tabular py-4 pr-4 text-right text-muted-foreground">{formatCount(sector.available_spots)}</td>
+                      <td className="tabular py-4 text-right font-bold text-foreground">{formatMoney(revenue)}</td>
                     </tr>
-                  );
-                })
-              ) : (
-                <tr>
-                  <td colSpan={7} className="text-center py-6 text-muted-foreground italic">
-                    No hay sectores configurados para este evento.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Lista (móvil) */}
+            <ul className="mt-5 space-y-3 md:hidden">
+              {sectorRows.map(({ sector, sold, revenue, pct }) => (
+                <li key={sector.id} className="rounded-[14px] bg-canvas p-4">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <p className="font-bold text-foreground">{sector.name}</p>
+                    <p className="tabular font-bold">{formatMoney(revenue)}</p>
+                  </div>
+                  <div className="mt-3 h-2 overflow-hidden rounded-full bg-surface-sunken">
+                    <div className="h-full rounded-full bg-brand" style={{ width: `${Math.min(100, pct)}%` }} />
+                  </div>
+                  <p className="tabular mt-2 flex justify-between text-[13px] text-muted-foreground">
+                    <span>
+                      {formatCount(sold)} / {formatCount(sector.capacity)} vendidas · {pct}%
+                    </span>
+                    <span>{formatMoney(sector.price)} c/u</span>
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
     </div>
   );
 };

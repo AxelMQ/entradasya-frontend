@@ -65,3 +65,34 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
 TextField.displayName = 'TextField';
 
 export default TextField;
+
+interface TextAreaFieldProps extends Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, 'id'> {
+  label: string;
+  hint?: React.ReactNode;
+  id?: string;
+}
+
+/** Área de texto con el mismo tratamiento que TextField. */
+export const TextAreaField: React.FC<TextAreaFieldProps> = ({ label, hint, id, className = '', ...rest }) => {
+  const autoId = useId();
+  const inputId = id ?? autoId;
+  const hintId = hint ? `${inputId}-hint` : undefined;
+  return (
+    <div className={className}>
+      <label htmlFor={inputId} className="mb-1.5 block text-sm font-semibold text-foreground">
+        {label}
+      </label>
+      <textarea
+        id={inputId}
+        aria-describedby={hintId}
+        className="w-full rounded-[10px] border border-line bg-surface px-4 py-3 text-[15px] leading-relaxed text-foreground transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground/80 hover:border-foreground/30 focus:border-brand focus:outline-none focus:ring-[3px] focus:ring-brand-soft"
+        {...rest}
+      />
+      {hint && (
+        <p id={hintId} className="mt-1.5 text-[13px] text-muted-foreground">
+          {hint}
+        </p>
+      )}
+    </div>
+  );
+};

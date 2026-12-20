@@ -2,17 +2,12 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import eventsApi from '../../api/events.api';
 import { SectorCreate } from '../../types';
-import {
-  CalendarPlus,
-  Plus,
-  Trash2,
-  ChevronLeft,
-  Image as ImageIcon,
-  AlertCircle,
-  Globe,
-  Save,
-  CheckCircle,
-} from 'lucide-react';
+import { Plus, Trash2, ChevronLeft, Globe, Save } from 'lucide-react';
+import PageHeader from '../../components/ui/PageHeader';
+import TextField from '../../components/ui/TextField';
+import { Alert, Spinner } from '../../components/ui/Feedback';
+import { EventInfoFields, EventPreview, type EventInfoValues } from '../../components/organizer/EventFormParts';
+import { formatCount, formatMoney } from '../../lib/format';
 
 export const CreateEventPage: React.FC = () => {
   const navigate = useNavigate();
@@ -114,243 +109,149 @@ export const CreateEventPage: React.FC = () => {
     }
   };
 
-  return (
-    <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
-      {/* Navigation back */}
-      <div className="mb-6">
-        <Link
-          to="/organizer/events"
-          className="inline-flex items-center space-x-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
-        >
-          <ChevronLeft className="w-4 h-4" />
-          <span>Volver al Panel de Eventos</span>
-        </Link>
-      </div>
+  const infoValues: EventInfoValues = { title, eventDate, venue, imageUrl, description };
+  const setInfo = (field: keyof EventInfoValues, value: string) => {
+    const setters: Record<keyof EventInfoValues, (v: string) => void> = {
+      title: setTitle,
+      eventDate: setEventDate,
+      venue: setVenue,
+      imageUrl: setImageUrl,
+      description: setDescription,
+    };
+    setters[field](value);
+  };
 
-      <div className="mb-8">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight flex items-center space-x-2">
-          <CalendarPlus className="w-7 h-7 text-success" />
-          <span>Crear Nuevo Espectáculo</span>
-        </h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          Configura los detalles del show y la estructura de precios por sector.
-        </p>
-      </div>
+  const totalCapacity = sectors.reduce((sum, s) => sum + Number(s.capacity || 0), 0);
+  const maxRevenue = sectors.reduce((sum, s) => sum + Number(s.capacity || 0) * Number(s.price || 0), 0);
+  const minPrice = sectors.length ? Math.min(...sectors.map((s) => Number(s.price || 0))) : 0;
+
+  const actions = (
+    <div className="flex flex-col gap-3">
+      <button type="button" disabled={isSubmitting} onClick={() => handleSubmit(true)} className="btn-primary w-full">
+        {isSubmitting ? <Spinner /> : <Globe className="h-4 w-4" aria-hidden="true" />}
+        Guardar y publicar
+      </button>
+      <button type="button" disabled={isSubmitting} onClick={() => handleSubmit(false)} className="btn-secondary w-full">
+        <Save className="h-4 w-4" aria-hidden="true" />
+        Guardar como borrador
+      </button>
+    </div>
+  );
+
+  return (
+    <div className="page-container pb-16 md:pb-20">
+      <PageHeader
+        title="Crear evento"
+        description="Completa la información del evento y define sus sectores, aforo y precios."
+        before={
+          <Link
+            to="/organizer/events"
+            className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+            Volver a mis eventos
+          </Link>
+        }
+      />
 
       {errorMessage && (
-        <div className="mb-8 p-4 bg-danger/10 border border-danger/30 rounded-xl text-danger text-sm flex items-center space-x-3">
-          <AlertCircle className="w-5 h-5 flex-shrink-0" />
-          <span>{errorMessage}</span>
-        </div>
+        <Alert tone="danger" className="mt-6">
+          {errorMessage}
+        </Alert>
       )}
 
-      <div className="space-y-8">
-        {/* Step 1: General Info Card */}
-        <div className="bg-card border border-card-border rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl">
-          <h2 className="text-lg font-bold text-foreground border-b border-card-border pb-3">
-            Paso 1: Información General del Evento
-          </h2>
+      <div className="mt-8 grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+        <div className="space-y-6 lg:col-span-8">
+          <section className="card p-5 sm:p-8" aria-labelledby="info-title">
+            <h2 id="info-title" className="font-display text-[22px] font-extrabold tracking-[-0.02em]">
+              Información general
+            </h2>
+            <p className="mb-6 mt-1 text-sm text-muted-foreground">Lo que verá el público en la cartelera y en el detalle.</p>
+            <EventInfoFields values={infoValues} onChange={setInfo} />
+          </section>
 
-          <div className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-muted-foreground mb-1.5">
-                Título del Evento *
-              </label>
-              <input
-                type="text"
-                required
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="Ej. Concierto de Rock Nacional 2026"
-                className="w-full px-4 py-2.5 bg-background border border-card-border rounded-xl text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <section className="card p-5 sm:p-8" aria-labelledby="sectors-title">
+            <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <label className="block text-xs font-semibold text-muted-foreground mb-1.5">
-                  Fecha y Hora del Evento *
-                </label>
-                <input
-                  type="datetime-local"
-                  required
-                  value={eventDate}
-                  onChange={(e) => setEventDate(e.target.value)}
-                  className="w-full px-4 py-2.5 bg-background border border-card-border rounded-xl text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-                />
+                <h2 id="sectors-title" className="font-display text-[22px] font-extrabold tracking-[-0.02em]">
+                  Sectores y aforo
+                </h2>
+                <p className="mt-1 text-sm text-muted-foreground">Cada zona del recinto con su capacidad y precio en bolivianos (BOB).</p>
               </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-muted-foreground mb-1.5">
-                  Recinto / Dirección Física *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={venue}
-                  onChange={(e) => setVenue(e.target.value)}
-                  placeholder="Ej. Teatro al Aire Libre"
-                  className="w-full px-4 py-2.5 bg-background border border-card-border rounded-xl text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-                />
-              </div>
+              <button type="button" onClick={handleAddSector} className="btn-secondary btn-sm">
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                Agregar sector
+              </button>
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-muted-foreground mb-1.5">
-                URL de Imagen / Afiche Promocional
-              </label>
-              <input
-                type="url"
-                value={imageUrl}
-                onChange={(e) => setImageUrl(e.target.value)}
-                placeholder="https://images.unsplash.com/..."
-                className="w-full px-4 py-2.5 bg-background border border-card-border rounded-xl text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-              />
-              {imageUrl && (
-                <div className="mt-3 relative w-full h-36 rounded-xl overflow-hidden bg-surface-sunken border border-card-border">
-                  <img
-                    src={imageUrl}
-                    alt="Vista previa afiche"
-                    className="w-full h-full object-cover"
-                    onError={(e) => {
-                      (e.target as HTMLElement).style.display = 'none';
-                    }}
-                  />
-                  <span className="absolute bottom-2 left-2 text-[10px] font-semibold bg-background/80 px-2 py-0.5 rounded text-muted-foreground">
-                    Vista previa de imagen
-                  </span>
-                </div>
-              )}
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-muted-foreground mb-1.5">
-                Descripción del Evento
-              </label>
-              <textarea
-                rows={4}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="Detalla la cartelera de bandas, horarios de ingreso, accesos y recomendaciones..."
-                className="w-full px-4 py-2.5 bg-background border border-card-border rounded-xl text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Step 2: Dynamic Sectors Configuration */}
-        <div className="bg-card border border-card-border rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl">
-          <div className="flex items-center justify-between border-b border-card-border pb-3">
-            <div>
-              <h2 className="text-lg font-bold text-foreground">
-                Paso 2: Configuración de Sectores y Aforo
-              </h2>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Define las zonas del recinto con su cupo numérico y precio en Bolivianos (BOB)
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleAddSector}
-              className="inline-flex items-center space-x-1.5 px-3 py-1.5 bg-brand/20 hover:bg-brand/30 border border-brand/40 text-brand-light hover:text-foreground rounded-xl text-xs font-bold transition-colors"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Agregar Sector</span>
-            </button>
-          </div>
-
-          <div className="space-y-3">
-            {sectors.map((sector, index) => (
-              <div
-                key={index}
-                className="p-4 bg-background/60 border border-card-border rounded-xl grid grid-cols-1 sm:grid-cols-12 gap-3 items-center"
-              >
-                <div className="sm:col-span-5">
-                  <label className="block text-[11px] font-medium text-muted-foreground mb-1">
-                    Nombre del Sector
-                  </label>
-                  <input
-                    type="text"
+            <ul className="mt-6 space-y-3">
+              {sectors.map((sector, index) => (
+                <li key={index} className="grid grid-cols-2 items-end gap-3 rounded-[14px] bg-canvas p-4 sm:grid-cols-12">
+                  <TextField
+                    label="Nombre"
                     required
                     value={sector.name}
                     onChange={(e) => handleSectorChange(index, 'name', e.target.value)}
-                    placeholder="Ej. VIP, Platea, General"
-                    className="w-full px-3 py-2 bg-surface-elevated border border-card-border rounded-lg text-foreground text-xs focus:outline-none focus:ring-1 focus:ring-brand"
+                    placeholder="VIP, Platea, General"
+                    className="col-span-2 sm:col-span-5"
                   />
-                </div>
-
-                <div className="sm:col-span-3">
-                  <label className="block text-[11px] font-medium text-muted-foreground mb-1">
-                    Aforo / Capacidad
-                  </label>
-                  <input
+                  <TextField
+                    label="Capacidad"
                     type="number"
-                    min="1"
+                    min={1}
                     required
                     value={sector.capacity}
                     onChange={(e) => handleSectorChange(index, 'capacity', e.target.value)}
-                    className="w-full px-3 py-2 bg-surface-elevated border border-card-border rounded-lg text-foreground text-xs focus:outline-none focus:ring-1 focus:ring-brand"
+                    className="sm:col-span-3 [&_input]:tabular"
                   />
-                </div>
-
-                <div className="sm:col-span-3">
-                  <label className="block text-[11px] font-medium text-muted-foreground mb-1">
-                    Precio Unitario (BOB)
-                  </label>
-                  <input
+                  <TextField
+                    label="Precio (BOB)"
                     type="number"
                     step="0.5"
-                    min="0"
+                    min={0}
                     required
                     value={sector.price}
                     onChange={(e) => handleSectorChange(index, 'price', e.target.value)}
-                    className="w-full px-3 py-2 bg-surface-elevated border border-card-border rounded-lg text-foreground text-xs font-mono focus:outline-none focus:ring-1 focus:ring-brand"
+                    className="sm:col-span-3 [&_input]:tabular"
                   />
-                </div>
+                  <div className="col-span-2 flex justify-end sm:col-span-1">
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveSector(index)}
+                      disabled={sectors.length <= 1}
+                      aria-label={`Eliminar sector ${sector.name || index + 1}`}
+                      title="Eliminar sector"
+                      className="grid h-[46px] w-[46px] place-items-center rounded-full text-muted-foreground transition-colors hover:bg-danger-soft hover:text-danger disabled:opacity-30"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
 
-                <div className="sm:col-span-1 flex justify-end sm:justify-center pt-2 sm:pt-4">
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveSector(index)}
-                    disabled={sectors.length <= 1}
-                    className="p-2 text-muted-foreground hover:text-danger disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-                    title="Eliminar sector"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
+        <aside className="space-y-6 lg:sticky lg:top-24 lg:col-span-4">
+          <EventPreview values={infoValues} minPrice={minPrice} />
+          <div className="card p-5">
+            <dl className="space-y-2 text-[15px]">
+              <div className="flex justify-between gap-4">
+                <dt className="text-muted-foreground">Sectores</dt>
+                <dd className="tabular font-semibold">{sectors.length}</dd>
               </div>
-            ))}
+              <div className="flex justify-between gap-4">
+                <dt className="text-muted-foreground">Aforo total</dt>
+                <dd className="tabular font-semibold">{formatCount(totalCapacity)}</dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-muted-foreground">Recaudación si se agota</dt>
+                <dd className="tabular font-semibold">{formatMoney(maxRevenue)}</dd>
+              </div>
+            </dl>
+            <div className="mt-5 border-t border-line pt-5">{actions}</div>
           </div>
-        </div>
-
-        {/* Action Buttons */}
-        <div className="flex flex-col sm:flex-row items-center justify-end gap-3 pt-2">
-          <button
-            type="button"
-            disabled={isSubmitting}
-            onClick={() => handleSubmit(false)}
-            className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-6 py-3 bg-card hover:bg-surface-elevated border border-card-border text-muted-foreground hover:text-foreground text-sm font-semibold rounded-xl transition-colors"
-          >
-            <Save className="w-4 h-4" />
-            <span>Guardar como Borrador</span>
-          </button>
-
-          <button
-            type="button"
-            disabled={isSubmitting}
-            onClick={() => handleSubmit(true)}
-            className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-6 py-3 bg-brand hover:bg-brand-hover disabled:bg-surface-sunken disabled:text-muted-foreground text-white text-sm font-bold rounded-xl shadow-xl shadow-brand/20 transition-all"
-          >
-            {isSubmitting ? (
-              <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-            ) : (
-              <Globe className="w-4 h-4" />
-            )}
-            <span>Guardar y Publicar en Cartelera</span>
-          </button>
-        </div>
+        </aside>
       </div>
     </div>
   );
