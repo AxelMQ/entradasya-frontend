@@ -190,7 +190,7 @@ export const CheckoutPage: React.FC = () => {
       </Link>
 
       <div className="mt-4">
-        <h1 className="font-display text-[32px] font-extrabold tracking-[-0.02em] md:text-[40px]">Completa tu compra</h1>
+        <h1 className="font-display text-h2 font-extrabold tracking-[-0.02em] md:text-h1">Completa tu compra</h1>
         <p className="mt-1 flex items-center gap-1.5 text-muted-foreground">
           <Lock className="h-4 w-4 text-success" aria-hidden="true" />
           Pago seguro. Recibirás tus entradas apenas se apruebe.
@@ -209,7 +209,7 @@ export const CheckoutPage: React.FC = () => {
         {/* Resumen (primero en móvil) */}
         <aside className="lg:order-2 lg:col-span-5" aria-labelledby="summary-title">
           <div className="card p-5 sm:p-6 lg:sticky lg:top-24">
-            <h2 id="summary-title" className="font-display text-[22px] font-extrabold tracking-[-0.02em]">
+            <h2 id="summary-title" className="font-display text-h4 font-extrabold tracking-[-0.02em]">
               Resumen de la orden
             </h2>
 
@@ -219,18 +219,18 @@ export const CheckoutPage: React.FC = () => {
               </span>
               <div className="min-w-0">
                 <p className="line-clamp-2 font-bold leading-snug text-foreground">{event.title}</p>
-                <p className="mt-1 flex items-center gap-1.5 text-[13px] text-muted-foreground">
+                <p className="mt-1 flex items-center gap-1.5 text-label text-muted-foreground">
                   <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   {formatShortDateTime(event.event_date)}
                 </p>
-                <p className="mt-0.5 flex items-center gap-1.5 text-[13px] text-muted-foreground">
+                <p className="mt-0.5 flex items-center gap-1.5 text-label text-muted-foreground">
                   <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span className="truncate">{event.venue}</span>
                 </p>
               </div>
             </div>
 
-            <dl className="mt-5 space-y-2.5 border-t border-line pt-5 text-[15px]">
+            <dl className="mt-5 space-y-2.5 border-t border-line pt-5 text-body">
               {[
                 ['Sector', selectedSector.name],
                 ['Precio por entrada', formatMoney(selectedSector.price)],
@@ -249,12 +249,12 @@ export const CheckoutPage: React.FC = () => {
 
             <div className="mt-5 flex items-end justify-between border-t border-line pt-5">
               <span className="font-bold text-foreground">Total</span>
-              <span className="tabular font-display text-[30px] font-bold leading-none text-foreground">
+              <span className="tabular font-display text-h2 font-bold leading-none text-foreground">
                 {formatMoney(totalAmount)}
               </span>
             </div>
 
-            <ul className="mt-5 space-y-2 rounded-[14px] bg-canvas p-4 text-[13px] text-muted-foreground">
+            <ul className="mt-5 space-y-2 rounded-[14px] bg-canvas p-4 text-label text-muted-foreground">
               <li className="flex gap-2">
                 <ShieldCheck className="h-4 w-4 shrink-0 text-success" aria-hidden="true" />
                 Reserva atómica garantizada por 10 minutos.
@@ -271,7 +271,7 @@ export const CheckoutPage: React.FC = () => {
         <div className="space-y-5 lg:order-1 lg:col-span-7">
           <form onSubmit={handleSubmitPayment} className="card p-5 sm:p-8" aria-labelledby="payment-title">
             <div className="flex items-center justify-between gap-4">
-              <h2 id="payment-title" className="font-display text-[22px] font-extrabold tracking-[-0.02em]">
+              <h2 id="payment-title" className="font-display text-h4 font-extrabold tracking-[-0.02em]">
                 Datos de la tarjeta
               </h2>
               <CreditCard className="h-6 w-6 text-muted-foreground" aria-hidden="true" />
@@ -283,11 +283,11 @@ export const CheckoutPage: React.FC = () => {
               className="relative mt-6 flex aspect-[1.6] max-w-[380px] flex-col justify-between overflow-hidden rounded-2xl bg-ink p-5 text-white shadow-lifted sm:p-6"
             >
               <span className="absolute -right-10 -top-16 h-32 w-32 rounded-full bg-brand" />
-              <span className="relative text-[13px] font-semibold text-white/70">Crédito o débito</span>
-              <span className="relative font-mono text-[19px] font-medium tracking-[0.12em] sm:text-[22px]">
+              <span className="relative text-label font-semibold text-white/70">Crédito o débito</span>
+              <span className="relative font-mono text-h4 font-medium tracking-[0.12em] sm:text-h4">
                 {cardNumber || '•••• •••• •••• ••••'}
               </span>
-              <span className="relative flex items-end justify-between gap-4 text-[13px]">
+              <span className="relative flex items-end justify-between gap-4 text-label">
                 <span className="min-w-0">
                   <span className="block text-white/60">Titular</span>
                   <span className="block truncate font-semibold uppercase">{cardHolder || 'Nombre del titular'}</span>

@@ -71,6 +71,20 @@ export default {
         display: ['"Bricolage Grotesque"', 'Geist', 'system-ui', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'Consolas', 'monospace'],
       },
+      // Escala tipográfica de DESIGN.md (tamaño; el interlineado se define en cada uso)
+      fontSize: {
+        micro: '11px',
+        label: '13px',
+        body: '15px',
+        title: '17px',
+        h4: '22px',
+        h3: '26px',
+        h2: '32px',
+        h1: '40px',
+        'display-sm': '44px',
+        display: '60px',
+        'display-xl': '76px',
+      },
       borderRadius: {
         card: '16px',
         hero: '28px',

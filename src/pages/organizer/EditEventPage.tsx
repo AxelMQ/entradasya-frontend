@@ -121,7 +121,7 @@ export const EditEventPage: React.FC = () => {
 
       <form onSubmit={handleSubmit} className="mt-8 grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
         <section className="card p-5 sm:p-8 lg:col-span-8" aria-labelledby="info-title">
-          <h2 id="info-title" className="font-display text-[22px] font-extrabold tracking-[-0.02em]">
+          <h2 id="info-title" className="font-display text-h4 font-extrabold tracking-[-0.02em]">
             Información general
           </h2>
           <p className="mb-6 mt-1 text-sm text-muted-foreground">

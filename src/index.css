@@ -72,7 +72,7 @@
 
   /* Botones píldora */
   .btn {
-    @apply inline-flex h-[46px] items-center justify-center gap-2 whitespace-nowrap rounded-full px-[22px] text-[15px] font-bold
+    @apply inline-flex h-[46px] items-center justify-center gap-2 whitespace-nowrap rounded-full px-[22px] text-body font-bold
       transition-[background-color,border-color,color,transform] duration-150 ease-out
       active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40;
   }
@@ -99,7 +99,7 @@
 
   /* Chips de estado */
   .chip {
-    @apply inline-flex h-[30px] items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] font-bold;
+    @apply inline-flex h-[30px] items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-label font-bold;
   }
 
   .tabular {
@@ -122,6 +122,12 @@
 /* Entrada del texto del destacado */
 @keyframes hero-in {
   from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Ícono del resultado del escaneo */
+@keyframes verdict-in {
+  from { opacity: 0; transform: scale(0.6); }
   to { opacity: 1; transform: none; }
 }
 

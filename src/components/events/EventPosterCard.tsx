@@ -35,7 +35,7 @@ export const EventPosterCard: React.FC<EventPosterCardProps> = ({ event, classNa
       </div>
 
       <div className="flex flex-1 flex-col p-4">
-        <h3 className="line-clamp-2 min-h-[2.5em] text-[17px] font-bold leading-tight text-foreground">
+        <h3 className="line-clamp-2 min-h-[2.5em] text-title font-bold leading-tight text-foreground">
           {event.title}
         </h3>
         <p className="mt-1.5 truncate text-sm text-muted-foreground">{event.venue}</p>

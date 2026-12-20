@@ -75,7 +75,7 @@ export const EventPreview: React.FC<EventPreviewProps> = ({ values, minPrice }) 
   const iso = values.eventDate ? new Date(values.eventDate).toISOString() : new Date().toISOString();
   return (
     <div>
-      <p className="mb-3 text-[13px] font-semibold text-muted-foreground">Así se verá en la cartelera</p>
+      <p className="mb-3 text-label font-semibold text-muted-foreground">Así se verá en la cartelera</p>
       <div className="card overflow-hidden">
         <div className="relative aspect-[16/10] bg-surface-sunken">
           {values.imageUrl ? (
@@ -88,7 +88,7 @@ export const EventPreview: React.FC<EventPreviewProps> = ({ values, minPrice }) 
           {values.eventDate && <DateBadge iso={iso} className="absolute left-3 top-3" />}
         </div>
         <div className="p-4">
-          <p className="line-clamp-2 text-[17px] font-bold leading-tight text-foreground">
+          <p className="line-clamp-2 text-title font-bold leading-tight text-foreground">
             {values.title || 'Título del evento'}
           </p>
           <p className="mt-1 truncate text-sm text-muted-foreground">{values.venue || 'Recinto'}</p>

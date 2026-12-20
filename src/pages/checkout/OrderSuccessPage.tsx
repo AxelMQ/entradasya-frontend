@@ -76,14 +76,14 @@ export const OrderSuccessPage: React.FC = () => {
             <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-success text-white shadow-raised motion-safe:animate-[hero-in_500ms_cubic-bezier(0.22,1,0.36,1)]">
               <CheckCircle className="h-9 w-9" aria-hidden="true" />
             </span>
-            <h1 className="mt-5 font-display text-[32px] font-extrabold leading-tight tracking-[-0.02em] md:text-[40px]">
+            <h1 className="mt-5 font-display text-h2 font-extrabold leading-tight tracking-[-0.02em] md:text-h1">
               ¡Compra confirmada!
             </h1>
             <p className="mx-auto mt-2 max-w-md text-foreground/80">
               Tus entradas están emitidas y listas para presentarlas en la puerta.
             </p>
           </div>
-          <p className="flex items-start justify-center gap-2 px-6 py-4 text-left text-[13px] text-muted-foreground sm:items-center">
+          <p className="flex items-start justify-center gap-2 px-6 py-4 text-left text-label text-muted-foreground sm:items-center">
             <Mail className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             <span>
               Te enviamos un correo con tus boletos (en desarrollo puedes revisarlo en Mailpit:{' '}
@@ -96,15 +96,15 @@ export const OrderSuccessPage: React.FC = () => {
         <section className="card p-5 sm:p-8" aria-labelledby="order-title">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0">
-              <p className="text-[13px] font-semibold text-muted-foreground">Código de orden</p>
-              <p id="order-title" className="mt-0.5 break-all font-mono text-[15px] font-semibold text-foreground">
+              <p className="text-label font-semibold text-muted-foreground">Código de orden</p>
+              <p id="order-title" className="mt-0.5 break-all font-mono text-body font-semibold text-foreground">
                 {activeOrderId}
               </p>
             </div>
             {order && (
               <div className="text-right">
-                <p className="text-[13px] font-semibold text-muted-foreground">Total pagado</p>
-                <p className="tabular font-display text-[26px] font-bold leading-tight">{formatMoney(order.total_amount)}</p>
+                <p className="text-label font-semibold text-muted-foreground">Total pagado</p>
+                <p className="tabular font-display text-h3 font-bold leading-tight">{formatMoney(order.total_amount)}</p>
               </div>
             )}
           </div>
@@ -113,7 +113,7 @@ export const OrderSuccessPage: React.FC = () => {
             <div className="mt-5 flex flex-col gap-3 rounded-[14px] bg-canvas p-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <p className="font-bold text-foreground">{order.event_title}</p>
-                <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted-foreground">
+                <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-label text-muted-foreground">
                   <span className="flex items-center gap-1.5">
                     <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
                     Sector {order.sector_name}
@@ -128,10 +128,10 @@ export const OrderSuccessPage: React.FC = () => {
             </div>
           )}
 
-          <h2 className="mt-7 flex items-center gap-2 font-display text-[22px] font-extrabold tracking-[-0.02em]">
+          <h2 className="mt-7 flex items-center gap-2 font-display text-h4 font-extrabold tracking-[-0.02em]">
             Tus entradas
             {tickets.length > 0 && (
-              <span className="chip h-7 bg-canvas px-2.5 font-sans text-[13px] text-muted-foreground">{tickets.length}</span>
+              <span className="chip h-7 bg-canvas px-2.5 font-sans text-label text-muted-foreground">{tickets.length}</span>
             )}
           </h2>
 
@@ -147,7 +147,7 @@ export const OrderSuccessPage: React.FC = () => {
                       <TicketIcon className="h-5 w-5" aria-hidden="true" />
                     </span>
                     <div>
-                      <p className="text-[13px] text-muted-foreground">Entrada {idx + 1}</p>
+                      <p className="text-label text-muted-foreground">Entrada {idx + 1}</p>
                       <p className="font-mono font-semibold tracking-wide text-foreground">{t.ticket_code}</p>
                     </div>
                   </div>

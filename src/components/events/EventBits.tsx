@@ -9,8 +9,8 @@ export const DateBadge: React.FC<{ iso: string; className?: string }> = ({ iso, 
     <span
       className={`inline-flex min-w-[46px] flex-col items-center rounded-xl bg-surface px-2.5 py-1.5 text-center shadow-raised ${className}`}
     >
-      <span className="font-display text-[22px] font-bold leading-none text-foreground">{day}</span>
-      <span className="mt-0.5 text-[11px] font-bold tracking-[0.06em] text-brand">{month}</span>
+      <span className="font-display text-h4 font-bold leading-none text-foreground">{day}</span>
+      <span className="mt-0.5 text-micro font-bold tracking-[0.06em] text-brand">{month}</span>
     </span>
   );
 };

@@ -163,7 +163,7 @@ export const CreateEventPage: React.FC = () => {
       <div className="mt-8 grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-8">
           <section className="card p-5 sm:p-8" aria-labelledby="info-title">
-            <h2 id="info-title" className="font-display text-[22px] font-extrabold tracking-[-0.02em]">
+            <h2 id="info-title" className="font-display text-h4 font-extrabold tracking-[-0.02em]">
               Información general
             </h2>
             <p className="mb-6 mt-1 text-sm text-muted-foreground">Lo que verá el público en la cartelera y en el detalle.</p>
@@ -173,7 +173,7 @@ export const CreateEventPage: React.FC = () => {
           <section className="card p-5 sm:p-8" aria-labelledby="sectors-title">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <h2 id="sectors-title" className="font-display text-[22px] font-extrabold tracking-[-0.02em]">
+                <h2 id="sectors-title" className="font-display text-h4 font-extrabold tracking-[-0.02em]">
                   Sectores y aforo
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground">Cada zona del recinto con su capacidad y precio en bolivianos (BOB).</p>
@@ -235,7 +235,7 @@ export const CreateEventPage: React.FC = () => {
         <aside className="space-y-6 lg:sticky lg:top-24 lg:col-span-4">
           <EventPreview values={infoValues} minPrice={minPrice} />
           <div className="card p-5">
-            <dl className="space-y-2 text-[15px]">
+            <dl className="space-y-2 text-body">
               <div className="flex justify-between gap-4">
                 <dt className="text-muted-foreground">Sectores</dt>
                 <dd className="tabular font-semibold">{sectors.length}</dd>

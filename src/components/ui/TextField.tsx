@@ -36,7 +36,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
             id={inputId}
             aria-invalid={error ? true : undefined}
             aria-describedby={[hintId, errorId].filter(Boolean).join(' ') || undefined}
-            className={`h-[46px] w-full rounded-[10px] border bg-surface text-[15px] text-foreground transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground/80 focus:outline-none focus:ring-[3px] disabled:bg-canvas disabled:text-muted-foreground ${
+            className={`h-[46px] w-full rounded-[10px] border bg-surface text-body text-foreground transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground/80 focus:outline-none focus:ring-[3px] disabled:bg-canvas disabled:text-muted-foreground ${
               Icon ? 'pl-11' : 'pl-4'
             } ${trailing ? 'pr-12' : 'pr-4'} ${
               error
@@ -48,12 +48,12 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
           {trailing && <div className="absolute right-3 top-1/2 -translate-y-1/2">{trailing}</div>}
         </div>
         {hint && !error && (
-          <p id={hintId} className="mt-1.5 text-[13px] text-muted-foreground">
+          <p id={hintId} className="mt-1.5 text-label text-muted-foreground">
             {hint}
           </p>
         )}
         {error && (
-          <p id={errorId} className="mt-1.5 text-[13px] font-medium text-danger">
+          <p id={errorId} className="mt-1.5 text-label font-medium text-danger">
             {error}
           </p>
         )}
@@ -85,11 +85,11 @@ export const TextAreaField: React.FC<TextAreaFieldProps> = ({ label, hint, id, c
       <textarea
         id={inputId}
         aria-describedby={hintId}
-        className="w-full rounded-[10px] border border-line bg-surface px-4 py-3 text-[15px] leading-relaxed text-foreground transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground/80 hover:border-foreground/30 focus:border-brand focus:outline-none focus:ring-[3px] focus:ring-brand-soft"
+        className="w-full rounded-[10px] border border-line bg-surface px-4 py-3 text-body leading-relaxed text-foreground transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground/80 hover:border-foreground/30 focus:border-brand focus:outline-none focus:ring-[3px] focus:ring-brand-soft"
         {...rest}
       />
       {hint && (
-        <p id={hintId} className="mt-1.5 text-[13px] text-muted-foreground">
+        <p id={hintId} className="mt-1.5 text-label text-muted-foreground">
           {hint}
         </p>
       )}

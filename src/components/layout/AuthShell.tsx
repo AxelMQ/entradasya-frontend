@@ -20,7 +20,7 @@ export const AuthShell: React.FC<AuthShellProps> = ({ title, subtitle, children,
         <Link to="/" className="mb-8 inline-flex w-fit rounded-lg" aria-label="EntradasYa, ir a la cartelera">
           <Logo size="sm" />
         </Link>
-        <h1 className="font-display text-[32px] font-extrabold leading-tight tracking-[-0.02em] md:text-[40px]">
+        <h1 className="font-display text-h2 font-extrabold leading-tight tracking-[-0.02em] md:text-h1">
           {title}
         </h1>
         <p className="mt-2 max-w-[44ch] text-muted-foreground">{subtitle}</p>
@@ -32,10 +32,10 @@ export const AuthShell: React.FC<AuthShellProps> = ({ title, subtitle, children,
         <img src={AUTH_PHOTO} alt="" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/30 to-ink/0" />
         <div className="absolute inset-x-12 bottom-12 text-white">
-          <p className="font-display text-[44px] font-extrabold leading-[0.98] tracking-[-0.02em]">
+          <p className="font-display text-display-sm font-extrabold leading-[0.98] tracking-[-0.02em]">
             Conciertos, festivales, teatro y más.
           </p>
-          <p className="mt-3 max-w-[40ch] text-[17px] text-white/85">
+          <p className="mt-3 max-w-[40ch] text-title text-white/85">
             Compra en minutos y entra con tu código QR.
           </p>
         </div>

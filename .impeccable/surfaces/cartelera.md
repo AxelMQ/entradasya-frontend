@@ -29,7 +29,7 @@ Modo: **Persuade**. Rol: guest / cliente. Boceto aprobado:
 
 - Destacados: eventos publicados con fecha futura (los primeros por fecha); no hay
   campo «destacado» en el modelo, así que no se inventa uno.
-- «Se están agotando»: `total_available / total_capacity < 0.2`.
+- «Se están agotando»: `total_available / total_capacity <= 0.3` (`LOW_STOCK_RATIO`).
 - Sin filtros por categoría (el modelo no la tiene).
 - Imágenes del mock: reemplazar picsum por fotos de eventos (Unsplash) en
   `src/mocks/data.ts`; son material de demostración, no reales.

@@ -47,7 +47,7 @@ const SectorOption: React.FC<{
           <span className={`block font-bold ${soldOut ? 'text-muted-foreground' : 'text-foreground'}`}>{sector.name}</span>
           <span className="mt-1 block">
             {availability === 'available' ? (
-              <span className="tabular text-[13px] text-muted-foreground">
+              <span className="tabular text-label text-muted-foreground">
                 {formatCount(sector.available_spots)} disponibles
               </span>
             ) : (
@@ -184,10 +184,10 @@ export const EventDetailPage: React.FC = () => {
               className="mb-4"
             />
           )}
-          <h1 className="font-display text-[36px] font-extrabold leading-[0.98] tracking-[-0.02em] md:text-[60px]">
+          <h1 className="font-display text-h2 font-extrabold leading-[0.98] tracking-[-0.02em] md:text-display">
             {event.title}
           </h1>
-          <p className="mt-4 flex flex-col gap-1 text-[15px] font-medium text-white/90 md:flex-row md:gap-5 md:text-[17px]">
+          <p className="mt-4 flex flex-col gap-1 text-body font-medium text-white/90 md:flex-row md:gap-5 md:text-title">
             <span className="first-letter:uppercase">
               {formatLongDate(event.event_date)} · {formatTime(event.event_date)}
             </span>
@@ -200,7 +200,7 @@ export const EventDetailPage: React.FC = () => {
         {/* Selector de sector (primero en móvil) */}
         <aside className="lg:order-2 lg:col-span-5" aria-labelledby="sector-title">
           <div className="card p-5 sm:p-6 lg:sticky lg:top-24">
-            <h2 id="sector-title" className="font-display text-[24px] font-extrabold tracking-[-0.02em]">
+            <h2 id="sector-title" className="font-display text-h4 font-extrabold tracking-[-0.02em]">
               Elige tu sector
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">Precios por entrada y cupos actualizados</p>
@@ -229,7 +229,7 @@ export const EventDetailPage: React.FC = () => {
                     <p className="font-semibold text-foreground" id="qty-label">
                       Cantidad
                     </p>
-                    <p className="text-[13px] text-muted-foreground">Máximo {MAX_PER_ORDER} entradas por compra</p>
+                    <p className="text-label text-muted-foreground">Máximo {MAX_PER_ORDER} entradas por compra</p>
                   </div>
                   <div className="flex items-center gap-1 rounded-full border border-line bg-surface p-1" role="group" aria-labelledby="qty-label">
                     <button
@@ -257,11 +257,11 @@ export const EventDetailPage: React.FC = () => {
                 </div>
 
                 <div className="flex items-end justify-between rounded-[14px] bg-canvas px-4 py-3">
-                  <span className="text-[13px] text-muted-foreground">
+                  <span className="text-label text-muted-foreground">
                     {quantity} × {formatMoney(selectedSector.price)}
                     <span className="block font-semibold text-foreground">{selectedSector.name}</span>
                   </span>
-                  <span className="tabular font-display text-[26px] font-bold leading-none text-foreground">
+                  <span className="tabular font-display text-h3 font-bold leading-none text-foreground">
                     {formatMoney(subtotal)}
                   </span>
                 </div>
@@ -278,7 +278,7 @@ export const EventDetailPage: React.FC = () => {
               {!isSelectedSoldOut && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
             </button>
             {!isAuthenticated && !isSelectedSoldOut && (
-              <p className="mt-3 text-center text-[13px] text-muted-foreground">Te pediremos iniciar sesión para comprar.</p>
+              <p className="mt-3 text-center text-label text-muted-foreground">Te pediremos iniciar sesión para comprar.</p>
             )}
           </div>
         </aside>
@@ -286,7 +286,7 @@ export const EventDetailPage: React.FC = () => {
         {/* Información */}
         <div className="space-y-6 lg:order-1 lg:col-span-7">
           <section className="card p-6 sm:p-8" aria-labelledby="about-title">
-            <h2 id="about-title" className="font-display text-[24px] font-extrabold tracking-[-0.02em]">
+            <h2 id="about-title" className="font-display text-h4 font-extrabold tracking-[-0.02em]">
               Sobre el evento
             </h2>
             <p className="mt-3 max-w-[65ch] whitespace-pre-line leading-relaxed text-foreground/85">
@@ -305,7 +305,7 @@ export const EventDetailPage: React.FC = () => {
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
-                    <dt className="text-[13px] font-semibold text-muted-foreground">{label}</dt>
+                    <dt className="text-label font-semibold text-muted-foreground">{label}</dt>
                     <dd className="font-semibold text-foreground first-letter:uppercase">{value}</dd>
                   </div>
                 </div>

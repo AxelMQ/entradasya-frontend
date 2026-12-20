@@ -117,7 +117,7 @@ export const LoginPage: React.FC = () => {
         </form>
 
         <div className="rounded-[14px] bg-canvas p-4">
-          <p className="text-[13px] font-semibold text-muted-foreground">Cuentas demo para probar cada rol</p>
+          <p className="text-label font-semibold text-muted-foreground">Cuentas demo para probar cada rol</p>
           <div className="mt-3 grid grid-cols-3 gap-2">
             {demoAccounts.map((account) => (
               <button
@@ -125,7 +125,7 @@ export const LoginPage: React.FC = () => {
                 type="button"
                 onClick={() => handleFillDemo(account.email, account.pass)}
                 aria-pressed={email === account.email}
-                className={`h-9 rounded-full border text-[13px] font-bold transition-colors ${
+                className={`h-9 rounded-full border text-label font-bold transition-colors ${
                   email === account.email
                     ? 'border-foreground bg-foreground text-white'
                     : 'border-line bg-surface text-foreground hover:border-foreground'

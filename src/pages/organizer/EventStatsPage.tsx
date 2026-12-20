@@ -146,10 +146,10 @@ export const EventStatsPage: React.FC = () => {
           {metrics.map((m, i) => (
             <div key={m.label} className={i > 0 ? 'lg:pl-6' : ''}>
               <dt className="text-sm font-semibold text-muted-foreground">{m.label}</dt>
-              <dd className="tabular mt-1 font-display text-[26px] font-bold leading-tight tracking-[-0.01em] md:text-[30px]">
+              <dd className="tabular mt-1 font-display text-h3 font-bold leading-tight tracking-[-0.01em] md:text-h2">
                 {m.value}
               </dd>
-              <dd className="mt-0.5 text-[13px] text-muted-foreground">{m.hint}</dd>
+              <dd className="mt-0.5 text-label text-muted-foreground">{m.hint}</dd>
             </div>
           ))}
         </dl>
@@ -157,7 +157,7 @@ export const EventStatsPage: React.FC = () => {
         <div className="mt-8 border-t border-line pt-6">
           <div className="flex items-baseline justify-between">
             <p className="font-semibold text-foreground">Ocupación del aforo</p>
-            <p className="tabular font-display text-[22px] font-bold">{percentOccupancy}%</p>
+            <p className="tabular font-display text-h4 font-bold">{percentOccupancy}%</p>
           </div>
           <div
             className="mt-3 h-3 overflow-hidden rounded-full bg-surface-sunken"
@@ -175,7 +175,7 @@ export const EventStatsPage: React.FC = () => {
       {/* Desglose por sector */}
       <section className="card mt-6 p-5 sm:p-8" aria-labelledby="sectors-title">
         <div className="flex items-baseline justify-between gap-4">
-          <h2 id="sectors-title" className="font-display text-[22px] font-extrabold tracking-[-0.02em]">
+          <h2 id="sectors-title" className="font-display text-h4 font-extrabold tracking-[-0.02em]">
             Ventas por sector
           </h2>
           <span className="text-sm text-muted-foreground">
@@ -191,9 +191,9 @@ export const EventStatsPage: React.FC = () => {
           <>
             {/* Tabla (escritorio) */}
             <div className="mt-6 hidden overflow-x-auto md:block">
-              <table className="w-full text-left text-[15px]">
+              <table className="w-full text-left text-body">
                 <thead>
-                  <tr className="border-b border-line text-[13px] text-muted-foreground">
+                  <tr className="border-b border-line text-label text-muted-foreground">
                     <th scope="col" className="pb-3 pr-4 font-semibold">Sector</th>
                     <th scope="col" className="pb-3 pr-4 text-right font-semibold">Precio</th>
                     <th scope="col" className="w-[34%] pb-3 pr-4 font-semibold">Vendidas / aforo</th>
@@ -239,7 +239,7 @@ export const EventStatsPage: React.FC = () => {
                   <div className="mt-3 h-2 overflow-hidden rounded-full bg-surface-sunken">
                     <div className="h-full rounded-full bg-brand" style={{ width: `${Math.min(100, pct)}%` }} />
                   </div>
-                  <p className="tabular mt-2 flex justify-between text-[13px] text-muted-foreground">
+                  <p className="tabular mt-2 flex justify-between text-label text-muted-foreground">
                     <span>
                       {formatCount(sold)} / {formatCount(sector.capacity)} vendidas · {pct}%
                     </span>

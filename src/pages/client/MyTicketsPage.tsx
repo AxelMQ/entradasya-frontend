@@ -131,7 +131,7 @@ export const MyTicketsPage: React.FC = () => {
                 {/* Cuerpo del boleto */}
                 <div className="flex flex-1 gap-5 p-5 sm:p-7">
                   <div className="hidden h-[88px] w-[72px] shrink-0 flex-col items-center justify-center self-start rounded-2xl bg-brand text-white sm:flex">
-                    <span className="font-display text-[34px] font-bold leading-none">{badge.day}</span>
+                    <span className="font-display text-h2 font-bold leading-none">{badge.day}</span>
                     <span className="mt-1 text-xs font-bold tracking-[0.08em]">{badge.month}</span>
                   </div>
                   <div className="min-w-0 flex-1">
@@ -139,7 +139,7 @@ export const MyTicketsPage: React.FC = () => {
                       <span className="chip bg-brand-soft text-brand-deep">{ticket.sector_name}</span>
                       <span className={`chip ${status.className}`}>{status.label}</span>
                     </div>
-                    <h2 className="mt-3 font-display text-[22px] font-extrabold leading-tight tracking-[-0.02em] sm:text-[26px]">
+                    <h2 className="mt-3 font-display text-h4 font-extrabold leading-tight tracking-[-0.02em] sm:text-h3">
                       {ticket.event_title}
                     </h2>
                     <dl className="mt-4 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">

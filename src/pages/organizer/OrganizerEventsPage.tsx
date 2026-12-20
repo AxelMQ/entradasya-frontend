@@ -186,12 +186,12 @@ export const OrganizerEventsPage: React.FC = () => {
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className={`chip h-7 px-2.5 text-xs ${status.className}`}>{status.label}</span>
-                        <span className="text-[13px] text-muted-foreground">
+                        <span className="text-label text-muted-foreground">
                           {event.sectors?.length || 0} {event.sectors?.length === 1 ? 'sector' : 'sectores'}
                         </span>
                       </div>
                       <h2 className="mt-1.5 line-clamp-2 text-lg font-bold leading-snug text-foreground">{event.title}</h2>
-                      <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted-foreground">
+                      <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-label text-muted-foreground">
                         <span className="flex items-center gap-1.5">
                           <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                           {formatShortDateTime(event.event_date)}
@@ -205,7 +205,7 @@ export const OrganizerEventsPage: React.FC = () => {
                   </div>
 
                   <div className="rounded-[14px] bg-canvas p-3.5 lg:w-56 lg:shrink-0">
-                    <div className="flex items-baseline justify-between text-[13px]">
+                    <div className="flex items-baseline justify-between text-label">
                       <span className="text-muted-foreground">Vendido</span>
                       <span className="tabular font-bold text-foreground">{percentSold}%</span>
                     </div>

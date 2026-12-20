@@ -73,7 +73,7 @@ const NavSearch: React.FC = () => {
         value={value}
         onChange={(e) => update(e.target.value)}
         placeholder="Busca eventos, artistas o recintos"
-        className="h-[46px] w-full rounded-full border border-line bg-canvas pl-11 pr-4 text-[15px] text-foreground placeholder:text-muted-foreground transition-colors focus:border-brand focus:bg-surface focus:outline-none focus:ring-[3px] focus:ring-brand-soft"
+        className="h-[46px] w-full rounded-full border border-line bg-canvas pl-11 pr-4 text-body text-foreground placeholder:text-muted-foreground transition-colors focus:border-brand focus:bg-surface focus:outline-none focus:ring-[3px] focus:ring-brand-soft"
       />
     </form>
   );
@@ -119,7 +119,7 @@ export const Navbar: React.FC = () => {
                 <Link
                   to={item.to}
                   aria-current={isActive(item.to) ? 'page' : undefined}
-                  className={`relative flex items-center gap-1.5 py-2 text-[15px] font-semibold transition-colors duration-150 after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:transition-colors ${
+                  className={`relative flex items-center gap-1.5 py-2 text-body font-semibold transition-colors duration-150 after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:transition-colors ${
                     isActive(item.to)
                       ? 'text-foreground after:bg-brand'
                       : 'text-muted-foreground after:bg-transparent hover:text-foreground'
@@ -140,7 +140,7 @@ export const Navbar: React.FC = () => {
                   <div className="text-right">
                     <p className="text-sm font-semibold leading-tight text-foreground">{user.name}</p>
                     <span
-                      className={`mt-0.5 inline-block rounded-full px-2 py-px text-[13px] font-bold ${ROLE_CHIP[user.role]}`}
+                      className={`mt-0.5 inline-block rounded-full px-2 py-px text-label font-bold ${ROLE_CHIP[user.role]}`}
                     >
                       {ROLE_LABEL[user.role]}
                     </span>
@@ -159,7 +159,7 @@ export const Navbar: React.FC = () => {
               <>
                 <Link
                   to="/login"
-                  className="text-[15px] font-semibold text-foreground transition-colors hover:text-brand"
+                  className="text-body font-semibold text-foreground transition-colors hover:text-brand"
                 >
                   Iniciar sesión
                 </Link>
@@ -192,7 +192,7 @@ export const Navbar: React.FC = () => {
                 <div>
                   <p className="text-sm font-semibold text-foreground">{user.name}</p>
                   <span
-                    className={`mt-0.5 inline-block rounded-full px-2 py-px text-[13px] font-bold ${ROLE_CHIP[user.role]}`}
+                    className={`mt-0.5 inline-block rounded-full px-2 py-px text-label font-bold ${ROLE_CHIP[user.role]}`}
                   >
                     {ROLE_LABEL[user.role]}
                   </span>

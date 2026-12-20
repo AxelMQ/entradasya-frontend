@@ -8,7 +8,7 @@ interface LogoProps {
 export const Logo: React.FC<LogoProps> = ({ size = 'md' }) => {
   const box = size === 'md' ? 'h-[34px] w-[34px] rounded-[10px]' : 'h-7 w-7 rounded-lg';
   const icon = size === 'md' ? 'h-5 w-5' : 'h-4 w-4';
-  const text = size === 'md' ? 'text-[23px]' : 'text-lg';
+  const text = size === 'md' ? 'text-h4' : 'text-lg';
 
   return (
     <span className="flex items-center gap-2.5">

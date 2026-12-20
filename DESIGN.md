@@ -21,17 +21,47 @@ colors:
   sold-out: "#55525C"
   sold-out-soft: "#ECECEF"
 typography:
-  display:
+  display-xl:
     fontFamily: "Bricolage Grotesque, system-ui, sans-serif"
     fontSize: "4.75rem"
     fontWeight: 800
     lineHeight: 0.95
     letterSpacing: "-0.02em"
-  headline:
+  display:
     fontFamily: "Bricolage Grotesque, system-ui, sans-serif"
-    fontSize: "2.125rem"
+    fontSize: "3.75rem"
+    fontWeight: 800
+    lineHeight: 0.98
+    letterSpacing: "-0.02em"
+  display-sm:
+    fontFamily: "Bricolage Grotesque, system-ui, sans-serif"
+    fontSize: "2.75rem"
+    fontWeight: 800
+    lineHeight: 0.95
+    letterSpacing: "-0.02em"
+  h1:
+    fontFamily: "Bricolage Grotesque, system-ui, sans-serif"
+    fontSize: "2.5rem"
     fontWeight: 800
     lineHeight: 1.1
+    letterSpacing: "-0.02em"
+  h2:
+    fontFamily: "Bricolage Grotesque, system-ui, sans-serif"
+    fontSize: "2rem"
+    fontWeight: 800
+    lineHeight: 1.1
+    letterSpacing: "-0.02em"
+  h3:
+    fontFamily: "Bricolage Grotesque, system-ui, sans-serif"
+    fontSize: "1.625rem"
+    fontWeight: 700
+    lineHeight: 1.1
+    letterSpacing: "-0.02em"
+  h4:
+    fontFamily: "Bricolage Grotesque, system-ui, sans-serif"
+    fontSize: "1.375rem"
+    fontWeight: 800
+    lineHeight: 1.2
     letterSpacing: "-0.02em"
   title:
     fontFamily: "Geist, system-ui, sans-serif"
@@ -48,11 +78,12 @@ typography:
     fontSize: "0.8125rem"
     fontWeight: 700
     lineHeight: 1.2
-  price:
-    fontFamily: "Bricolage Grotesque, system-ui, sans-serif"
-    fontSize: "1.625rem"
+  micro:
+    fontFamily: "Geist, system-ui, sans-serif"
+    fontSize: "0.6875rem"
     fontWeight: 700
-    lineHeight: 1.1
+    lineHeight: 1.2
+    letterSpacing: "0.06em"
   code:
     fontFamily: "JetBrains Mono, Consolas, monospace"
     fontSize: "0.875rem"
@@ -203,12 +234,18 @@ datos.
 **Mono:** JetBrains Mono, solo para códigos de entrada y de orden (`EY-100-001`).
 
 ### Hierarchy
-- **Display** (800, 4.75rem desktop / 2.75rem móvil, lh 0.95, -0.02em): título del evento destacado.
-- **Headline** (800, 2.125rem desktop / 1.625rem móvil, lh 1.1, -0.02em): títulos de sección y de página.
-- **Title** (Geist 700, 1.0625rem, lh 1.25): título en tarjetas, recortado a 2 líneas.
-- **Body** (Geist 400, 0.9375rem, lh 1.5, máx. 65ch): texto corrido y metadatos.
-- **Label** (Geist 700, 0.8125rem): chips, etiquetas de fecha, «Desde».
-- **Price** (Bricolage 700, 1.625rem): precio destacado; en tarjetas, Geist 700 1rem.
+Escala de 11 pasos, disponible como clases de Tailwind (`text-display-xl` … `text-micro`):
+- **display-xl** (76px): título del evento destacado en escritorio.
+- **display** (60px): título del detalle de evento y resultado del escáner.
+- **display-sm** (44px): destacado en móvil, franja de organizadores, panel de acceso.
+- **h1** (40px): títulos de página en escritorio.
+- **h2** (32px): títulos de página en móvil y de sección en escritorio.
+- **h3** (26px): títulos de sección en móvil, precios destacados.
+- **h4** (22px): títulos de tarjetas y bloques, día de la etiqueta de fecha.
+- **title** (Geist 700, 17px): título en tarjetas (máx. 2 líneas).
+- **body** (Geist 400, 15px, máx. 65ch): texto corrido y UI.
+- **label** (Geist 700, 13px): chips, metadatos, «Desde».
+- **micro** (Geist 700, 11px, +0.06em): solo el mes de la etiqueta de fecha.
 
 ## Layout
 
@@ -276,8 +313,8 @@ la derecha. Enlace activo en tinta con subrayado rojo. En móvil: 60px y menú.
 
 ### Signature: «Se están agotando»
 Fila horizontal con miniatura, título, fecha · recinto, barra de vendido en rojo
-escenario y «Quedan N entradas». Solo eventos con menos del 20% de cupos
-(`total_available / total_capacity`).
+escenario y «Quedan N entradas». Solo eventos con 30 % o menos de cupos
+(`total_available / total_capacity`, `LOW_STOCK_RATIO` en `src/lib/events.ts`). El mismo umbral activa el chip «Pocos cupos».
 
 ## Do's and Don'ts
 

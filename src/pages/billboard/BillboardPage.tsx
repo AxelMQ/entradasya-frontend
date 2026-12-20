@@ -67,17 +67,17 @@ const FeaturedHero: React.FC<{ events: Event[] }> = ({ events }) => {
           <span className="chip bg-brand text-white">Destacado</span>
           <AvailabilityChip availability={availability} label={availability === 'low' ? 'Quedan pocos cupos' : undefined} />
         </div>
-        <h1 className="font-display text-[44px] font-extrabold leading-[0.95] tracking-[-0.02em] md:text-[76px]">
+        <h1 className="font-display text-display-sm font-extrabold leading-[0.95] tracking-[-0.02em] md:text-display-xl">
           {current.title}
         </h1>
-        <p className="mt-4 flex flex-col gap-0.5 text-[15px] font-medium text-white/90 md:flex-row md:gap-5 md:text-[17px]">
+        <p className="mt-4 flex flex-col gap-0.5 text-body font-medium text-white/90 md:flex-row md:gap-5 md:text-title">
           <span>{formatShortDateTime(current.event_date)}</span>
           <span>{current.venue}</span>
         </p>
         <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4 md:mt-7">
-          <p className="text-[13px] font-semibold text-white/75">
+          <p className="text-label font-semibold text-white/75">
             Desde
-            <span className="tabular block font-display text-[26px] font-bold leading-tight text-white">
+            <span className="tabular block font-display text-h3 font-bold leading-tight text-white">
               {formatMoney(getMinPrice(current))}
             </span>
           </p>
@@ -161,7 +161,7 @@ const EventRail: React.FC<{ events: Event[] }> = ({ events }) => {
     <section aria-labelledby="upcoming-title" className="mt-12 md:mt-14">
       <div className="mb-5 flex items-end justify-between gap-4">
         <div>
-          <h2 id="upcoming-title" className="font-display text-[26px] font-extrabold tracking-[-0.02em] md:text-[34px]">
+          <h2 id="upcoming-title" className="font-display text-h3 font-extrabold tracking-[-0.02em] md:text-h2">
             Próximos eventos
           </h2>
           <p className="mt-1 text-muted-foreground">Conciertos, festivales, teatro y más, ordenados por fecha</p>
@@ -204,7 +204,7 @@ const EventRail: React.FC<{ events: Event[] }> = ({ events }) => {
 
 const SellingFast: React.FC<{ events: Event[] }> = ({ events }) => (
   <section aria-labelledby="selling-title" className="mt-12 md:mt-14">
-    <h2 id="selling-title" className="font-display text-[26px] font-extrabold tracking-[-0.02em] md:text-[34px]">
+    <h2 id="selling-title" className="font-display text-h3 font-extrabold tracking-[-0.02em] md:text-h2">
       Se están agotando
     </h2>
     <p className="mt-1 text-muted-foreground">Eventos con menos del 30 % de entradas disponibles</p>
@@ -220,7 +220,7 @@ const SellingFast: React.FC<{ events: Event[] }> = ({ events }) => (
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-bold text-foreground">{event.title}</span>
-                <span className="mt-0.5 block truncate text-[13px] text-muted-foreground">
+                <span className="mt-0.5 block truncate text-label text-muted-foreground">
                   {formatShortDateTime(event.event_date)}
                 </span>
                 <span
@@ -255,10 +255,10 @@ const OrganizerBand: React.FC = () => {
   return (
     <section className="mt-14 flex flex-col gap-8 overflow-hidden rounded-[22px] bg-brand px-6 py-9 text-white md:mt-16 md:rounded-hero md:px-14 md:py-12 lg:flex-row lg:items-center lg:justify-between">
       <div className="max-w-[620px]">
-        <h2 className="font-display text-[32px] font-extrabold leading-none tracking-[-0.02em] md:text-[44px]">
+        <h2 className="font-display text-h2 font-extrabold leading-none tracking-[-0.02em] md:text-display-sm">
           ¿Organizas eventos? Vende y controla el acceso en un solo lugar.
         </h2>
-        <p className="mt-3 text-[17px] text-white/90">
+        <p className="mt-3 text-title text-white/90">
           Crea tu evento, configura sectores y precios, y valida las entradas en la puerta con el mismo sistema.
         </p>
         <Link to={isOrganizer ? '/organizer/events/new' : '/login'} className="btn-dark mt-6">
@@ -268,8 +268,8 @@ const OrganizerBand: React.FC = () => {
       <ol className="grid grid-cols-3 gap-3">
         {steps.map((step, i) => (
           <li key={step} className="rounded-2xl bg-white/[0.14] px-4 py-4 font-semibold lg:w-[150px]">
-            <span className="block font-display text-[28px] font-bold leading-none">{i + 1}</span>
-            <span className="mt-2 block text-sm md:text-[15px]">{step}</span>
+            <span className="block font-display text-h3 font-bold leading-none">{i + 1}</span>
+            <span className="mt-2 block text-sm md:text-body">{step}</span>
           </li>
         ))}
       </ol>
@@ -391,7 +391,7 @@ export const BillboardPage: React.FC = () => {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Busca eventos, artistas o recintos"
-            className="h-[46px] w-full rounded-full border border-line bg-surface pl-12 pr-12 text-[15px] text-foreground shadow-raised placeholder:text-muted-foreground focus:border-brand focus:outline-none focus:ring-[3px] focus:ring-brand-soft"
+            className="h-[46px] w-full rounded-full border border-line bg-surface pl-12 pr-12 text-body text-foreground shadow-raised placeholder:text-muted-foreground focus:border-brand focus:outline-none focus:ring-[3px] focus:ring-brand-soft"
           />
           {isSearching && (
             <button
@@ -432,7 +432,7 @@ export const BillboardPage: React.FC = () => {
 
       {!isLoading && !error && events.length > 0 && isSearching && (
         <section aria-labelledby="results-title" className="mt-8">
-          <h1 id="results-title" className="font-display text-[26px] font-extrabold tracking-[-0.02em] md:text-[34px]">
+          <h1 id="results-title" className="font-display text-h3 font-extrabold tracking-[-0.02em] md:text-h2">
             Resultados para «{searchTerm.trim()}»
           </h1>
           <p className="mt-1 text-muted-foreground">

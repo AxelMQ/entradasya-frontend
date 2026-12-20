@@ -91,7 +91,7 @@ export const MyOrdersPage: React.FC = () => {
               <li key={order.order_id} className="card p-5 sm:p-6">
                 <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
                   <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted-foreground">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-label text-muted-foreground">
                       <span className="font-mono">Orden {order.order_id.slice(0, 8)}</span>
                       <span className="flex items-center gap-1">
                         <Clock className="h-3.5 w-3.5" aria-hidden="true" />
@@ -110,8 +110,8 @@ export const MyOrdersPage: React.FC = () => {
 
                   <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3 border-t border-line pt-4 md:flex-nowrap md:justify-end md:border-t-0 md:pt-0">
                     <div className="md:text-right">
-                      <p className="text-[13px] text-muted-foreground">Total</p>
-                      <p className="tabular whitespace-nowrap font-display text-[22px] font-bold leading-tight">{formatMoney(order.total_amount)}</p>
+                      <p className="text-label text-muted-foreground">Total</p>
+                      <p className="tabular whitespace-nowrap font-display text-h4 font-bold leading-tight">{formatMoney(order.total_amount)}</p>
                     </div>
                     <span className={`chip ${status.className}`}>{status.label}</span>
                     {paid && (
