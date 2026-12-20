@@ -5,18 +5,28 @@ export interface NavItem {
   label: string;
 }
 
-/** Página de inicio de cada rol. El portero solo trabaja en el control de puerta. */
-export const roleHome = (role?: UserRole | null): string => (role === 'portero' ? '/checkin' : '/');
+/**
+ * Página de inicio de cada rol. Organizador y portero no compran: trabajan en su
+ * panel y en el control de puerta, respectivamente.
+ */
+const ROLE_HOME: Record<UserRole, { to: string; label: string }> = {
+  cliente: { to: '/', label: 'Volver a la cartelera' },
+  organizador: { to: '/organizer/events', label: 'Ir a mis eventos' },
+  portero: { to: '/checkin', label: 'Ir al control de puerta' },
+};
 
-/** Roles que pueden ver la cartelera pública y el detalle de eventos. */
-export const canBrowseEvents = (role?: UserRole | null): boolean => role !== 'portero';
+export const roleHome = (role?: UserRole | null): string => (role ? ROLE_HOME[role].to : '/');
+export const roleHomeLabel = (role?: UserRole | null): string =>
+  role ? ROLE_HOME[role].label : 'Volver a la cartelera';
+
+/** Solo visitantes y clientes ven la cartelera pública y el detalle de compra. */
+export const canBrowseEvents = (role?: UserRole | null): boolean => !role || role === 'cliente';
 
 const CARTELERA: NavItem = { to: '/', label: 'Cartelera' };
 
 const NAV_BY_ROLE: Record<UserRole, NavItem[]> = {
   cliente: [CARTELERA, { to: '/my-tickets', label: 'Mis entradas' }, { to: '/my-orders', label: 'Mis compras' }],
   organizador: [
-    CARTELERA,
     { to: '/organizer/events', label: 'Mis eventos' },
     { to: '/organizer/events/new', label: 'Crear evento' },
   ],

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import eventsApi from '../../api/events.api';
 import { Event, EventStatus } from '../../types';
-import { CalendarPlus, Calendar, MapPin, TrendingUp, Edit, Globe, XCircle, RefreshCw, Eye } from 'lucide-react';
+import { CalendarPlus, Calendar, MapPin, TrendingUp, Edit, Globe, XCircle, RefreshCw } from 'lucide-react';
 import PageHeader, { EmptyState } from '../../components/ui/PageHeader';
 import { Alert, Spinner } from '../../components/ui/Feedback';
 import { EventImage } from '../../components/events/EventBits';
@@ -243,15 +243,6 @@ export const OrganizerEventsPage: React.FC = () => {
                     <Link to={`/organizer/events/${event.id}/edit`} className="btn-secondary btn-sm">
                       <Edit className="h-4 w-4" aria-hidden="true" />
                       Editar
-                    </Link>
-                    <Link
-                      to={`/events/${event.id}`}
-                      target="_blank"
-                      className="grid h-9 w-9 place-items-center rounded-full border border-line text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
-                      aria-label={`Ver página pública de ${event.title} (se abre en otra pestaña)`}
-                      title="Ver página pública"
-                    >
-                      <Eye className="h-4 w-4" />
                     </Link>
                     {event.status === 'PUBLISHED' && (
                       <button

@@ -52,6 +52,10 @@ compra el cliente es la misma que escanea el portero.
   y cupos; puede haber sectores agotados, pocos cupos y títulos muy largos.
 - Terminología: evento, sector, orden, entrada, check-in, cartelera, organizador,
   portero.
+- Acceso por rol (confirmado 2026-12-19): solo visitantes y clientes ven la cartelera
+  y el detalle de compra. El organizador trabaja en «Mis eventos» y el portero en
+  «Control de puerta»; si abren la cartelera se redirigen a su panel
+  (`src/lib/navigation.ts`, `BrowseGuard`).
 - Decisión abierta: moneda y formato regional definitivos (hoy las fechas usan
   `es-ES` y los datos de prueba usan recintos de Santiago).
 

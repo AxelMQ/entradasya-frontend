@@ -3,7 +3,6 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { AlertCircle, ArrowLeft, ArrowRight, CalendarSearch, Search, X } from 'lucide-react';
 import eventsApi from '../../api/events.api';
 import { Event } from '../../types';
-import { useAuth } from '../../context/AuthContext';
 import { formatCount, formatMoney, formatShortDateTime } from '../../lib/format';
 import { byDate, getAvailability, getCapacity, getMinPrice } from '../../lib/events';
 import { AvailabilityChip, EventImage } from '../../components/events/EventBits';
@@ -248,8 +247,6 @@ const SellingFast: React.FC<{ events: Event[] }> = ({ events }) => (
 /* ───────────────────────── Franja organizadores ───────────────────────── */
 
 const OrganizerBand: React.FC = () => {
-  const { user } = useAuth();
-  const isOrganizer = user?.role === 'organizador';
   const steps = ['Crea el evento', 'Vende entradas', 'Valida en puerta'];
 
   return (
@@ -261,8 +258,8 @@ const OrganizerBand: React.FC = () => {
         <p className="mt-3 text-title text-white/90">
           Crea tu evento, configura sectores y precios, y valida las entradas en la puerta con el mismo sistema.
         </p>
-        <Link to={isOrganizer ? '/organizer/events/new' : '/login'} className="btn-dark mt-6">
-          {isOrganizer ? 'Crear un evento' : 'Ingresar como organizador'}
+        <Link to="/login" className="btn-dark mt-6">
+          Ingresar como organizador
         </Link>
       </div>
       <ol className="grid grid-cols-3 gap-3">

@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import { useAuth } from '../../context/AuthContext';
 import { LogOut, Menu, X, QrCode, Search } from 'lucide-react';
 import Logo from './Logo';
-import { canBrowseEvents, navItemsFor, roleHome, ROLE_CHIP, ROLE_LABEL } from '../../lib/navigation';
+import { canBrowseEvents, navItemsFor, roleHome, roleHomeLabel, ROLE_CHIP, ROLE_LABEL } from '../../lib/navigation';
 
 /** Búsqueda de la cartelera sincronizada con `/?q=` (DESIGN.md › Navigation). */
 const NavSearch: React.FC = () => {
@@ -79,7 +79,7 @@ export const Navbar: React.FC = () => {
           <Link
             to={home}
             className="shrink-0 rounded-lg"
-            aria-label={home === '/' ? 'EntradasYa, ir a la cartelera' : 'EntradasYa, ir al control de puerta'}
+            aria-label={`EntradasYa, ${roleHomeLabel(role).toLowerCase()}`}
           >
             <Logo />
           </Link>

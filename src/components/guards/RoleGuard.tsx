@@ -5,7 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { UserRole } from '../../types';
 import { Spinner } from '../ui/Feedback';
 import { EmptyState } from '../ui/PageHeader';
-import { ROLE_LABEL, roleHome } from '../../lib/navigation';
+import { ROLE_LABEL, roleHome, roleHomeLabel } from '../../lib/navigation';
 
 interface RoleGuardProps {
   allowedRoles: UserRole[];
@@ -44,7 +44,7 @@ export const RoleGuard: React.FC<RoleGuardProps> = ({ allowedRoles, children }) 
           }
           action={
             <Link to={home} className="btn-primary">
-              {home === '/checkin' ? 'Ir al control de puerta' : 'Volver a la cartelera'}
+              {roleHomeLabel(user.role)}
             </Link>
           }
         />
