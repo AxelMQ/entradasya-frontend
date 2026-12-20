@@ -1,0 +1,30 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: /api/v1
+        VITE_AUTH_URL: /api/v1/auth
+        VITE_EVENTS_URL: /api/v1/events
+        VITE_ORDERS_URL: /api/v1/orders
+        VITE_TICKETS_URL: /api/v1/tickets
+        VITE_CHECKIN_URL: /api/v1/checkin
+    container_name: entradasya-frontend
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "8080:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    networks:
+      - entradasya-network
+
+networks:
+  entradasya-network:
+    external: true
