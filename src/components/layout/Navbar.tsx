@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { LogOut, Menu, X, QrCode } from 'lucide-react';
+import { LogOut, Menu, X, QrCode, Search } from 'lucide-react';
 import type { UserRole } from '../../types';
 import Logo from './Logo';
 
@@ -34,6 +34,51 @@ const ROLE_CHIP: Record<UserRole, string> = {
   portero: 'bg-spotlight-soft text-warning-deep',
 };
 
+/** Búsqueda de la cartelera sincronizada con `/?q=` (DESIGN.md › Navigation). */
+const NavSearch: React.FC = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const onBillboard = location.pathname === '/';
+  const [draft, setDraft] = useState('');
+  const value = onBillboard ? params.get('q') ?? '' : draft;
+
+  const update = (next: string) => {
+    if (onBillboard) {
+      const p = new URLSearchParams(params);
+      if (next) p.set('q', next);
+      else p.delete('q');
+      setParams(p, { replace: true });
+    } else {
+      setDraft(next);
+    }
+  };
+
+  return (
+    <form
+      role="search"
+      className="relative hidden w-full max-w-[440px] lg:block"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!onBillboard) navigate(value.trim() ? `/?q=${encodeURIComponent(value.trim())}` : '/');
+      }}
+    >
+      <label htmlFor="nav-search" className="sr-only">
+        Buscar eventos
+      </label>
+      <Search className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+      <input
+        id="nav-search"
+        type="search"
+        value={value}
+        onChange={(e) => update(e.target.value)}
+        placeholder="Busca eventos, artistas o recintos"
+        className="h-[46px] w-full rounded-full border border-line bg-canvas pl-11 pr-4 text-[15px] text-foreground placeholder:text-muted-foreground transition-colors focus:border-brand focus:bg-surface focus:outline-none focus:ring-[3px] focus:ring-brand-soft"
+      />
+    </form>
+  );
+};
+
 export const Navbar: React.FC = () => {
   const { user, isAuthenticated, logout } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -64,6 +109,8 @@ export const Navbar: React.FC = () => {
           <Link to="/" className="shrink-0 rounded-lg" aria-label="EntradasYa, ir a la cartelera">
             <Logo />
           </Link>
+
+          <NavSearch />
 
           {/* Enlaces de escritorio */}
           <ul className="hidden items-center gap-7 md:flex">

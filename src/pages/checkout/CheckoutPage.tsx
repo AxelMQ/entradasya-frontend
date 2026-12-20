@@ -1,20 +1,14 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useParams, useSearchParams, useNavigate, Link } from 'react-router-dom';
 import eventsApi from '../../api/events.api';
 import ordersApi from '../../api/orders.api';
 import { useAuth } from '../../context/AuthContext';
 import { Event, Sector } from '../../types';
-import {
-  Lock,
-  CreditCard,
-  Calendar,
-  MapPin,
-  ShieldCheck,
-  AlertCircle,
-  ChevronLeft,
-  Info,
-  CheckCircle2,
-} from 'lucide-react';
+import { Lock, CreditCard, Calendar, MapPin, ShieldCheck, AlertCircle, ChevronLeft, Info, CheckCircle2 } from 'lucide-react';
+import TextField from '../../components/ui/TextField';
+import { Alert, Spinner } from '../../components/ui/Feedback';
+import { EventImage } from '../../components/events/EventBits';
+import { formatMoney, formatShortDateTime } from '../../lib/format';
 
 export const CheckoutPage: React.FC = () => {
   const { eventId } = useParams<{ eventId: string }>();
@@ -40,6 +34,15 @@ export const CheckoutPage: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [statusMessage, setStatusMessage] = useState<string>('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const errorRef = useRef<HTMLDivElement>(null);
+
+  // Lleva el error a la vista: el botón de pago queda lejos del aviso.
+  useEffect(() => {
+    if (errorMessage && errorRef.current) {
+      errorRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      errorRef.current.focus({ preventScroll: true });
+    }
+  }, [errorMessage]);
 
   useEffect(() => {
     if (!eventId) return;
@@ -145,22 +148,31 @@ export const CheckoutPage: React.FC = () => {
 
   if (isLoadingEvent) {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center space-y-4">
-        <div className="w-12 h-12 border-4 border-brand border-t-transparent rounded-full animate-spin" />
-        <p className="text-sm text-muted-foreground animate-pulse">Iniciando pasarela de pago seguro...</p>
+      <div className="page-container py-8" aria-busy="true" aria-label="Cargando checkout">
+        <div className="h-9 w-64 animate-pulse rounded-lg bg-surface-sunken" />
+        <div className="mt-8 grid gap-8 lg:grid-cols-12">
+          <div className="card h-[480px] animate-pulse lg:col-span-7" />
+          <div className="card h-80 animate-pulse lg:col-span-5" />
+        </div>
       </div>
     );
   }
 
   if (!event || !selectedSector) {
     return (
-      <div className="max-w-md mx-auto my-20 p-8 bg-card border border-card-border rounded-2xl text-center">
-        <AlertCircle className="w-12 h-12 text-danger mx-auto mb-4" />
-        <h2 className="text-xl font-bold text-foreground mb-2">Error en la orden</h2>
-        <p className="text-sm text-muted-foreground mb-6">No se encontraron los datos del evento o sector seleccionado.</p>
-        <Link to="/" className="px-5 py-2.5 bg-brand text-white text-sm font-semibold rounded-xl">
-          Volver a la Cartelera
-        </Link>
+      <div className="page-container py-16">
+        <div className="card mx-auto max-w-md p-8 text-center">
+          <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-danger-soft text-danger">
+            <AlertCircle className="h-7 w-7" aria-hidden="true" />
+          </span>
+          <h1 className="mt-4 font-display text-2xl font-extrabold tracking-[-0.02em]">No pudimos armar tu orden</h1>
+          <p className="mt-2 text-muted-foreground">
+            {errorMessage || 'No se encontraron los datos del evento o del sector seleccionado.'}
+          </p>
+          <Link to="/" className="btn-primary mt-6">
+            Volver a la cartelera
+          </Link>
+        </div>
       </div>
     );
   }
@@ -168,247 +180,203 @@ export const CheckoutPage: React.FC = () => {
   const totalAmount = Number(selectedSector.price) * quantity;
 
   return (
-    <div className="min-h-screen pb-20 pt-6">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Navigation back */}
-        <div className="mb-6">
-          <Link
-            to={`/events/${event.id}`}
-            className="inline-flex items-center space-x-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <ChevronLeft className="w-4 h-4" />
-            <span>Volver a detalles del evento</span>
-          </Link>
+    <div className="page-container pb-16 pt-5 md:pb-20 md:pt-6">
+      <Link
+        to={`/events/${event.id}`}
+        className="inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+        Volver al evento
+      </Link>
+
+      <div className="mt-4">
+        <h1 className="font-display text-[32px] font-extrabold tracking-[-0.02em] md:text-[40px]">Completa tu compra</h1>
+        <p className="mt-1 flex items-center gap-1.5 text-muted-foreground">
+          <Lock className="h-4 w-4 text-success" aria-hidden="true" />
+          Pago seguro. Recibirás tus entradas apenas se apruebe.
+        </p>
+      </div>
+
+      {errorMessage && (
+        <div ref={errorRef} tabIndex={-1} className="mt-6 rounded-[14px] focus:outline-none">
+          <Alert tone="danger" title="No pudimos procesar el pago">
+            {errorMessage}
+          </Alert>
         </div>
+      )}
 
-        <div className="text-center sm:text-left mb-8">
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight flex items-center justify-center sm:justify-start space-x-2">
-            <Lock className="w-6 h-6 text-brand-light" />
-            <span>Checkout Seguro</span>
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Revisa tu resumen y completa el pago para recibir tus entradas inmediatamente.
-          </p>
-        </div>
+      <div className="mt-8 grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+        {/* Resumen (primero en móvil) */}
+        <aside className="lg:order-2 lg:col-span-5" aria-labelledby="summary-title">
+          <div className="card p-5 sm:p-6 lg:sticky lg:top-24">
+            <h2 id="summary-title" className="font-display text-[22px] font-extrabold tracking-[-0.02em]">
+              Resumen de la orden
+            </h2>
 
-        {/* Error Alert */}
-        {errorMessage && (
-          <div className="mb-8 p-4 bg-danger/10 border border-danger/40 rounded-xl text-danger text-sm flex items-start space-x-3">
-            <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
-            <div className="space-y-1">
-              <span className="font-bold">Error en la transacción:</span>
-              <p className="text-xs text-danger/90">{errorMessage}</p>
-            </div>
-          </div>
-        )}
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left Column: Interactive Credit Card & Form */}
-          <div className="lg:col-span-7 space-y-6">
-            {/* Visual Interactive Credit Card */}
-            <div className="relative mx-auto max-w-sm sm:max-w-md w-full h-52 sm:h-56 rounded-2xl p-6 bg-gradient-to-tr from-brand via-brand to-brand text-foreground shadow-2xl overflow-hidden border border-brand/30 flex flex-col justify-between">
-              <div className="absolute -right-10 -bottom-10 w-44 h-44 rounded-full bg-white/10 blur-xl pointer-events-none" />
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold tracking-widest uppercase opacity-80">Tarjeta de Crédito / Débito</span>
-                <CreditCard className="w-7 h-7 opacity-90" />
-              </div>
-
-              {/* Card Number display */}
-              <div className="my-auto">
-                <span className="font-mono text-xl sm:text-2xl font-bold tracking-widest text-shadow">
-                  {cardNumber || '•••• •••• •••• ••••'}
-                </span>
-              </div>
-
-              {/* Card Holder & Expiry */}
-              <div className="flex items-center justify-between text-xs tracking-wider">
-                <div>
-                  <span className="block text-[10px] uppercase opacity-70">Titular</span>
-                  <span className="font-semibold uppercase tracking-wide truncate max-w-[200px] block">
-                    {cardHolder || 'NOMBRE TITULAR'}
-                  </span>
-                </div>
-                <div className="text-right">
-                  <span className="block text-[10px] uppercase opacity-70">Expira</span>
-                  <span className="font-mono font-semibold">{expiryDate || 'MM/AA'}</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Educational Testing Callout */}
-            <div className="p-4 rounded-xl bg-brand/10 border border-brand/30 flex items-start space-x-3">
-              <Info className="w-5 h-5 text-brand-light flex-shrink-0 mt-0.5" />
-              <div className="space-y-2 text-xs">
-                <p className="text-foreground">
-                  <strong className="text-brand-light">💡 Modo de Pruebas:</strong> Para simular un pago{' '}
-                  <span className="text-success font-bold">APROBADO</span> use cualquier tarjeta. Para simular un{' '}
-                  <span className="text-danger font-bold">RECHAZO</span> por fondos insuficientes use una tarjeta terminada en{' '}
-                  <span className="font-mono bg-background/60 px-1 py-0.5 rounded text-foreground">0000</span>.
+            <div className="mt-5 flex gap-4">
+              <span className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-surface-sunken">
+                <EventImage src={event.image_url} width={240} />
+              </span>
+              <div className="min-w-0">
+                <p className="line-clamp-2 font-bold leading-snug text-foreground">{event.title}</p>
+                <p className="mt-1 flex items-center gap-1.5 text-[13px] text-muted-foreground">
+                  <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  {formatShortDateTime(event.event_date)}
                 </p>
-                <div className="flex items-center space-x-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={handleQuickFillSuccess}
-                    className="px-2.5 py-1 bg-success-soft/60 hover:bg-success-soft border border-success/60 rounded text-[11px] text-success font-medium transition-colors"
-                  >
-                    Simular Tarjeta Válida
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleQuickFillReject}
-                    className="px-2.5 py-1 bg-danger/20 hover:bg-danger/30 border border-danger/40 rounded text-[11px] text-danger font-medium transition-colors"
-                  >
-                    Simular Tarjeta ...0000 (Rechazo)
-                  </button>
-                </div>
+                <p className="mt-0.5 flex items-center gap-1.5 text-[13px] text-muted-foreground">
+                  <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{event.venue}</span>
+                </p>
               </div>
             </div>
 
-            {/* Payment Form */}
-            <form onSubmit={handleSubmitPayment} className="bg-card border border-card-border rounded-2xl p-6 sm:p-8 space-y-4 shadow-xl">
-              <h3 className="text-base font-bold text-foreground mb-2">Datos de Facturación</h3>
-
-              <div>
-                <label className="block text-xs font-medium text-muted-foreground mb-1.5">Número de Tarjeta</label>
-                <div className="relative">
-                  <input
-                    type="text"
-                    required
-                    value={cardNumber}
-                    onChange={handleCardNumberChange}
-                    placeholder="4532 0000 1234 5678"
-                    className="w-full pl-4 pr-10 py-2.5 bg-background border border-card-border rounded-xl text-foreground font-mono text-sm placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-brand"
-                  />
-                  <CreditCard className="w-5 h-5 text-muted-foreground absolute right-3 top-3 pointer-events-none" />
+            <dl className="mt-5 space-y-2.5 border-t border-line pt-5 text-[15px]">
+              {[
+                ['Sector', selectedSector.name],
+                ['Precio por entrada', formatMoney(selectedSector.price)],
+                ['Cantidad', `${quantity} ${quantity === 1 ? 'entrada' : 'entradas'}`],
+              ].map(([label, value]) => (
+                <div key={label} className="flex justify-between gap-4">
+                  <dt className="text-muted-foreground">{label}</dt>
+                  <dd className="tabular text-right font-semibold text-foreground">{value}</dd>
                 </div>
+              ))}
+              <div className="flex justify-between gap-4">
+                <dt className="text-muted-foreground">Cargo por emisión</dt>
+                <dd className="font-semibold text-success">Gratis</dd>
               </div>
+            </dl>
 
-              <div>
-                <label className="block text-xs font-medium text-muted-foreground mb-1.5">Nombre en la Tarjeta</label>
-                <input
-                  type="text"
-                  required
-                  value={cardHolder}
-                  onChange={(e) => setCardHolder(e.target.value.toUpperCase())}
-                  placeholder="JUAN PEREZ"
-                  className="w-full px-4 py-2.5 bg-background border border-card-border rounded-xl text-foreground text-sm placeholder-muted-foreground uppercase focus:outline-none focus:ring-2 focus:ring-brand"
-                />
-              </div>
+            <div className="mt-5 flex items-end justify-between border-t border-line pt-5">
+              <span className="font-bold text-foreground">Total</span>
+              <span className="tabular font-display text-[30px] font-bold leading-none text-foreground">
+                {formatMoney(totalAmount)}
+              </span>
+            </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-medium text-muted-foreground mb-1.5">Vencimiento (MM/AA)</label>
-                  <input
-                    type="text"
-                    required
-                    value={expiryDate}
-                    onChange={handleExpiryChange}
-                    placeholder="12/28"
-                    className="w-full px-4 py-2.5 bg-background border border-card-border rounded-xl text-foreground font-mono text-sm placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-brand"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-muted-foreground mb-1.5">Código CVV</label>
-                  <input
-                    type="password"
-                    required
-                    value={cvv}
-                    onChange={handleCvvChange}
-                    placeholder="123"
-                    className="w-full px-4 py-2.5 bg-background border border-card-border rounded-xl text-foreground font-mono text-sm placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-brand"
-                  />
-                </div>
-              </div>
-
-              {/* Submit CTA */}
-              <div className="pt-4">
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full py-4 px-6 bg-brand hover:bg-brand-hover disabled:bg-surface-sunken disabled:text-muted-foreground disabled:cursor-not-allowed text-white font-extrabold text-base rounded-xl shadow-xl shadow-brand/20 transition-all flex items-center justify-center space-x-2"
-                >
-                  {isSubmitting ? (
-                    <>
-                      <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      <span>{statusMessage || 'Procesando pago seguro...'}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Lock className="w-5 h-5" />
-                      <span>Pagar BOB {totalAmount.toFixed(2)}</span>
-                    </>
-                  )}
-                </button>
-              </div>
-            </form>
+            <ul className="mt-5 space-y-2 rounded-[14px] bg-canvas p-4 text-[13px] text-muted-foreground">
+              <li className="flex gap-2">
+                <ShieldCheck className="h-4 w-4 shrink-0 text-success" aria-hidden="true" />
+                Reserva atómica garantizada por 10 minutos.
+              </li>
+              <li className="flex gap-2">
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-success" aria-hidden="true" />
+                Generación instantánea de boletos con código QR único.
+              </li>
+            </ul>
           </div>
+        </aside>
 
-          {/* Right Column: Order Summary */}
-          <div className="lg:col-span-5 space-y-6">
-            <div className="bg-card border border-card-border rounded-2xl p-6 shadow-xl space-y-6">
-              <h3 className="text-lg font-bold text-foreground pb-3 border-b border-card-border">Resumen de la Orden</h3>
+        {/* Pago */}
+        <div className="space-y-5 lg:order-1 lg:col-span-7">
+          <form onSubmit={handleSubmitPayment} className="card p-5 sm:p-8" aria-labelledby="payment-title">
+            <div className="flex items-center justify-between gap-4">
+              <h2 id="payment-title" className="font-display text-[22px] font-extrabold tracking-[-0.02em]">
+                Datos de la tarjeta
+              </h2>
+              <CreditCard className="h-6 w-6 text-muted-foreground" aria-hidden="true" />
+            </div>
 
-              {/* Event card item */}
-              <div className="flex space-x-3">
-                <img
-                  src={
-                    event.image_url ||
-                    'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=400&q=80'
-                  }
-                  alt={event.title}
-                  className="w-20 h-20 rounded-xl object-cover bg-surface-sunken flex-shrink-0"
+            {/* Vista previa de la tarjeta */}
+            <div
+              aria-hidden="true"
+              className="relative mt-6 flex aspect-[1.6] max-w-[380px] flex-col justify-between overflow-hidden rounded-2xl bg-ink p-5 text-white shadow-lifted sm:p-6"
+            >
+              <span className="absolute -right-10 -top-16 h-32 w-32 rounded-full bg-brand" />
+              <span className="relative text-[13px] font-semibold text-white/70">Crédito o débito</span>
+              <span className="relative font-mono text-[19px] font-medium tracking-[0.12em] sm:text-[22px]">
+                {cardNumber || '•••• •••• •••• ••••'}
+              </span>
+              <span className="relative flex items-end justify-between gap-4 text-[13px]">
+                <span className="min-w-0">
+                  <span className="block text-white/60">Titular</span>
+                  <span className="block truncate font-semibold uppercase">{cardHolder || 'Nombre del titular'}</span>
+                </span>
+                <span className="text-right">
+                  <span className="block text-white/60">Vence</span>
+                  <span className="font-mono font-semibold">{expiryDate || 'MM/AA'}</span>
+                </span>
+              </span>
+            </div>
+
+            <div className="mt-6 space-y-4">
+              <TextField
+                label="Número de tarjeta"
+                inputMode="numeric"
+                autoComplete="cc-number"
+                required
+                value={cardNumber}
+                onChange={handleCardNumberChange}
+                placeholder="4532 0000 1234 5678"
+                className="[&_input]:font-mono"
+              />
+              <TextField
+                label="Nombre en la tarjeta"
+                autoComplete="cc-name"
+                required
+                value={cardHolder}
+                onChange={(e) => setCardHolder(e.target.value.toUpperCase())}
+                placeholder="JUAN PEREZ"
+                className="[&_input]:uppercase"
+              />
+              <div className="grid grid-cols-2 gap-4">
+                <TextField
+                  label="Vencimiento"
+                  inputMode="numeric"
+                  autoComplete="cc-exp"
+                  required
+                  value={expiryDate}
+                  onChange={handleExpiryChange}
+                  placeholder="MM/AA"
+                  className="[&_input]:font-mono"
                 />
-                <div className="space-y-1">
-                  <h4 className="text-sm font-bold text-foreground line-clamp-2">{event.title}</h4>
-                  <div className="flex items-center space-x-1.5 text-xs text-muted-foreground">
-                    <MapPin className="w-3.5 h-3.5 text-brand-light flex-shrink-0" />
-                    <span className="truncate">{event.venue}</span>
-                  </div>
-                  <div className="flex items-center space-x-1.5 text-xs text-muted-foreground">
-                    <Calendar className="w-3.5 h-3.5 text-brand-light flex-shrink-0" />
-                    <span>{new Date(event.event_date).toLocaleDateString('es-ES')}</span>
-                  </div>
-                </div>
+                <TextField
+                  label="CVV"
+                  type="password"
+                  inputMode="numeric"
+                  autoComplete="cc-csc"
+                  required
+                  value={cvv}
+                  onChange={handleCvvChange}
+                  placeholder="123"
+                  className="[&_input]:font-mono"
+                />
               </div>
+            </div>
 
-              {/* Breakdown */}
-              <div className="pt-4 border-t border-card-border space-y-2.5 text-sm">
-                <div className="flex justify-between text-muted-foreground">
-                  <span>Sector seleccionado</span>
-                  <span className="font-semibold text-foreground">{selectedSector.name}</span>
-                </div>
-                <div className="flex justify-between text-muted-foreground">
-                  <span>Precio unitario</span>
-                  <span className="font-semibold text-foreground">BOB {Number(selectedSector.price).toFixed(2)}</span>
-                </div>
-                <div className="flex justify-between text-muted-foreground">
-                  <span>Cantidad de entradas</span>
-                  <span className="font-semibold text-foreground">{quantity}</span>
-                </div>
-                <div className="flex justify-between text-muted-foreground">
-                  <span>Comisión por emisión</span>
-                  <span className="font-semibold text-success">BOB 0.00 (Gratis)</span>
-                </div>
+            <button type="submit" disabled={isSubmitting} className="btn-primary mt-6 h-[52px] w-full text-base">
+              {isSubmitting ? (
+                <>
+                  <Spinner />
+                  <span aria-live="polite">{statusMessage || 'Procesando pago…'}</span>
+                </>
+              ) : (
+                <>
+                  <Lock className="h-4 w-4" aria-hidden="true" />
+                  <span className="tabular">Pagar {formatMoney(totalAmount)}</span>
+                </>
+              )}
+            </button>
+          </form>
 
-                <div className="pt-3 border-t border-card-border flex justify-between items-baseline">
-                  <span className="text-base font-bold text-foreground">Total a Pagar</span>
-                  <span className="text-2xl font-extrabold text-brand-light">
-                    BOB {totalAmount.toFixed(2)}
-                  </span>
-                </div>
-              </div>
-
-              {/* Guarantees */}
-              <div className="pt-4 border-t border-card-border/60 space-y-2 text-xs text-muted-foreground">
-                <div className="flex items-center space-x-2 text-muted-foreground">
-                  <ShieldCheck className="w-4 h-4 text-success flex-shrink-0" />
-                  <span>Reserva atómica garantizada por 10 minutos.</span>
-                </div>
-                <div className="flex items-center space-x-2 text-muted-foreground">
-                  <CheckCircle2 className="w-4 h-4 text-brand-light flex-shrink-0" />
-                  <span>Generación instantánea de boletos con código QR único.</span>
-                </div>
-              </div>
+          {/* Ayuda del modo de pruebas */}
+          <div className="rounded-card border border-dashed border-line bg-surface p-5">
+            <p className="flex items-center gap-2 font-semibold text-foreground">
+              <Info className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+              Modo de pruebas
+            </p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Cualquier tarjeta simula un pago aprobado. Una tarjeta terminada en{' '}
+              <span className="rounded bg-canvas px-1.5 py-0.5 font-mono text-foreground">0000</span> simula un rechazo por
+              fondos insuficientes.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button type="button" onClick={handleQuickFillSuccess} className="btn-secondary btn-sm">
+                Usar tarjeta válida
+              </button>
+              <button type="button" onClick={handleQuickFillReject} className="btn-secondary btn-sm">
+                Usar tarjeta …0000
+              </button>
             </div>
           </div>
         </div>
