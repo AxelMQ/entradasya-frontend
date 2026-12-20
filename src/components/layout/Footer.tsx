@@ -2,12 +2,14 @@ import React from 'react';
 import { ShieldCheck, Zap } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Logo from './Logo';
+import { useAuth } from '../../context/AuthContext';
+import { navItemsFor } from '../../lib/navigation';
 
-const PLATFORM_LINKS = [
+// Enlaces para visitantes; con sesión se muestran los del rol (lib/navigation).
+const GUEST_LINKS = [
   { to: '/', label: 'Cartelera de eventos' },
-  { to: '/my-tickets', label: 'Mis entradas' },
-  { to: '/my-orders', label: 'Historial de compras' },
-  { to: '/checkin', label: 'Portería y check-in' },
+  { to: '/login', label: 'Iniciar sesión' },
+  { to: '/register', label: 'Crear una cuenta' },
 ];
 
 const DEMO_ACCOUNTS = [
@@ -17,6 +19,9 @@ const DEMO_ACCOUNTS = [
 ];
 
 export const Footer: React.FC = () => {
+  const { user, isAuthenticated } = useAuth();
+  const links = isAuthenticated && user ? navItemsFor(user.role) : GUEST_LINKS;
+
   return (
     <footer className="mt-auto border-t border-line bg-surface">
       <div className="page-container pb-8 pt-12">
@@ -44,7 +49,7 @@ export const Footer: React.FC = () => {
               Plataforma
             </h2>
             <ul className="space-y-2.5 text-sm">
-              {PLATFORM_LINKS.map((link) => (
+              {links.map((link) => (
                 <li key={link.to}>
                   <Link to={link.to} className="text-muted-foreground transition-colors hover:text-foreground">
                     {link.label}

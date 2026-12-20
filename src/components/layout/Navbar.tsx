@@ -2,37 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { LogOut, Menu, X, QrCode, Search } from 'lucide-react';
-import type { UserRole } from '../../types';
 import Logo from './Logo';
-
-interface NavItem {
-  to: string;
-  label: string;
-}
-
-const NAV_BY_ROLE: Record<UserRole, NavItem[]> = {
-  cliente: [
-    { to: '/my-tickets', label: 'Mis entradas' },
-    { to: '/my-orders', label: 'Mis compras' },
-  ],
-  organizador: [
-    { to: '/organizer/events', label: 'Mis eventos' },
-    { to: '/organizer/events/new', label: 'Crear evento' },
-  ],
-  portero: [{ to: '/checkin', label: 'Control de puerta' }],
-};
-
-const ROLE_LABEL: Record<UserRole, string> = {
-  cliente: 'Cliente',
-  organizador: 'Organizador',
-  portero: 'Portero',
-};
-
-const ROLE_CHIP: Record<UserRole, string> = {
-  cliente: 'bg-brand-soft text-brand-deep',
-  organizador: 'bg-success-soft text-success-deep',
-  portero: 'bg-spotlight-soft text-warning-deep',
-};
+import { canBrowseEvents, navItemsFor, roleHome, ROLE_CHIP, ROLE_LABEL } from '../../lib/navigation';
 
 /** Búsqueda de la cartelera sincronizada con `/?q=` (DESIGN.md › Navigation). */
 const NavSearch: React.FC = () => {
@@ -95,10 +66,9 @@ export const Navbar: React.FC = () => {
     navigate('/');
   };
 
-  const items: NavItem[] = [
-    { to: '/', label: 'Cartelera' },
-    ...(isAuthenticated && user ? NAV_BY_ROLE[user.role] ?? [] : []),
-  ];
+  const role = isAuthenticated ? user?.role : null;
+  const items = navItemsFor(role);
+  const home = roleHome(role);
 
   const isActive = (path: string) => location.pathname === path;
 
@@ -106,11 +76,15 @@ export const Navbar: React.FC = () => {
     <nav className="sticky top-0 z-50 w-full border-b border-line bg-surface">
       <div className="page-container">
         <div className="flex h-16 items-center gap-8 md:h-[72px]">
-          <Link to="/" className="shrink-0 rounded-lg" aria-label="EntradasYa, ir a la cartelera">
+          <Link
+            to={home}
+            className="shrink-0 rounded-lg"
+            aria-label={home === '/' ? 'EntradasYa, ir a la cartelera' : 'EntradasYa, ir al control de puerta'}
+          >
             <Logo />
           </Link>
 
-          <NavSearch />
+          {canBrowseEvents(role) && <NavSearch />}
 
           {/* Enlaces de escritorio */}
           <ul className="hidden items-center gap-7 md:flex">
