@@ -1,8 +1,20 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import { rmSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+// @mock-only: public/mockServiceWorker.js solo sirve en `npm run dev:mock`;
+// se quita del build de produccion para no publicarlo en dist/.
+const stripMockWorker = (): Plugin => ({
+  name: 'strip-mock-worker',
+  apply: 'build',
+  closeBundle() {
+    rmSync(resolve(__dirname, 'dist/mockServiceWorker.js'), { force: true });
+  },
+});
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), stripMockWorker()],
   server: {
     port: 3000,
     host: true,

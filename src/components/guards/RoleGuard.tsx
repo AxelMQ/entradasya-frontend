@@ -1,8 +1,11 @@
 import React from 'react';
 import { Link, Navigate } from 'react-router-dom';
+import { ShieldAlert } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { UserRole } from '../../types';
-import { ShieldAlert } from 'lucide-react';
+import { Spinner } from '../ui/Feedback';
+import { EmptyState } from '../ui/PageHeader';
+import { ROLE_LABEL, roleHome, roleHomeLabel } from '../../lib/navigation';
 
 interface RoleGuardProps {
   allowedRoles: UserRole[];
@@ -14,9 +17,9 @@ export const RoleGuard: React.FC<RoleGuardProps> = ({ allowedRoles, children }) 
 
   if (isLoading) {
     return (
-      <div className="min-h-[60vh] flex flex-col items-center justify-center space-y-4">
-        <div className="w-10 h-10 border-4 border-brand border-t-transparent rounded-full animate-spin"></div>
-        <p className="text-sm text-muted-foreground animate-pulse">Verificando credenciales...</p>
+      <div className="page-container flex min-h-[60vh] flex-col items-center justify-center gap-4 text-muted-foreground">
+        <Spinner className="h-9 w-9 text-brand" label="Verificando credenciales" />
+        <p>Verificando credenciales…</p>
       </div>
     );
   }
@@ -26,21 +29,25 @@ export const RoleGuard: React.FC<RoleGuardProps> = ({ allowedRoles, children }) 
   }
 
   if (!allowedRoles.includes(user.role)) {
+    const home = roleHome(user.role);
     return (
-      <div className="max-w-md mx-auto my-16 p-8 bg-card border border-danger/30 rounded-2xl text-center shadow-2xl">
-        <div className="w-16 h-16 bg-danger/10 text-danger rounded-full flex items-center justify-center mx-auto mb-4">
-          <ShieldAlert className="w-8 h-8" />
-        </div>
-        <h2 className="text-2xl font-bold text-foreground mb-2">Acceso Restringido</h2>
-        <p className="text-muted-foreground text-sm mb-6">
-          Tu cuenta con rol <span className="font-semibold text-brand-light uppercase">{user.role}</span> no cuenta con permisos para acceder a este panel.
-        </p>
-        <Link
-          to="/"
-          className="inline-block px-5 py-2.5 bg-brand hover:bg-brand-hover text-white text-sm font-medium rounded-xl transition-colors"
-        >
-          Volver a la Cartelera
-        </Link>
+      <div className="page-container py-12">
+        <EmptyState
+          icon={ShieldAlert}
+          tone="danger"
+          title="Acceso restringido"
+          body={
+            <>
+              Tu cuenta de <span className="font-semibold text-foreground">{ROLE_LABEL[user.role]}</span> no tiene
+              permisos para ver esta sección.
+            </>
+          }
+          action={
+            <Link to={home} className="btn-primary">
+              {roleHomeLabel(user.role)}
+            </Link>
+          }
+        />
       </div>
     );
   }

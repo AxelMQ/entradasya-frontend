@@ -3,17 +3,10 @@ import { useParams, Link } from 'react-router-dom';
 import ordersApi from '../../api/orders.api';
 import ticketsApi from '../../api/tickets.api';
 import { OrderDetail, Ticket } from '../../types';
-import {
-  CheckCircle,
-  Download,
-  Mail,
-  Ticket as TicketIcon,
-  Compass,
-  ArrowRight,
-  AlertCircle,
-  Calendar,
-  MapPin,
-} from 'lucide-react';
+import { CheckCircle, Download, Mail, Ticket as TicketIcon, Compass, ArrowRight, Calendar, MapPin } from 'lucide-react';
+import { Spinner } from '../../components/ui/Feedback';
+import { formatDate, formatMoney } from '../../lib/format';
+import { orderStatus } from '../../lib/status';
 
 export const OrderSuccessPage: React.FC = () => {
   const { orderId, id } = useParams<{ orderId?: string; id?: string }>();
@@ -65,145 +58,129 @@ export const OrderSuccessPage: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center space-y-4">
-        <div className="w-12 h-12 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin" />
-        <p className="text-sm text-muted-foreground animate-pulse">Confirmando emisión de boletos y recibo...</p>
+      <div className="page-container flex min-h-[60vh] flex-col items-center justify-center gap-4 text-muted-foreground">
+        <Spinner className="h-10 w-10 text-success" label="Confirmando compra" />
+        <p>Confirmando la emisión de tus entradas…</p>
       </div>
     );
   }
 
+  const status = orderStatus(order?.status ?? 'PAGADA');
+
   return (
-    <div className="min-h-screen py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-3xl mx-auto space-y-8">
-        {/* Festive Success Banner */}
-        <div className="bg-card border border-emerald-500/40 rounded-3xl p-8 text-center shadow-2xl relative overflow-hidden">
-          <div className="absolute -top-12 -right-12 w-48 h-48 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none" />
-          <div className="w-20 h-20 bg-emerald-500/20 text-emerald-400 rounded-full flex items-center justify-center mx-auto mb-5 shadow-lg shadow-emerald-500/20 ring-4 ring-emerald-500/30">
-            <CheckCircle className="w-10 h-10" />
-          </div>
-
-          <h1 className="text-3xl font-extrabold text-white tracking-tight mb-2">
-            ¡Tu compra ha sido confirmada con éxito!
-          </h1>
-          <p className="text-base text-muted-foreground max-w-lg mx-auto mb-6">
-            Tus entradas están emitidas y listas para su presentación en puerta.
-          </p>
-
-          {/* Mailpit Notice Callout */}
-          <div className="inline-flex items-center space-x-2.5 px-4 py-2.5 rounded-2xl bg-surface-elevated/80 border border-card-border text-xs text-slate-300">
-            <Mail className="w-4 h-4 text-brand-light flex-shrink-0" />
-            <span>
-              Se ha enviado un correo con tus boletos a tu bandeja{' '}
-              <strong className="text-white">(puedes revisarlo en Mailpit: http://localhost:8025)</strong>.
+    <div className="page-container py-8 md:py-12">
+      <div className="mx-auto max-w-[760px] space-y-6">
+        {/* Confirmación */}
+        <section className="card overflow-hidden text-center">
+          <div className="bg-success-soft px-6 pb-8 pt-10">
+            <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-success text-white shadow-raised motion-safe:animate-[hero-in_500ms_cubic-bezier(0.22,1,0.36,1)]">
+              <CheckCircle className="h-9 w-9" aria-hidden="true" />
             </span>
+            <h1 className="mt-5 font-display text-h2 font-extrabold leading-tight tracking-[-0.02em] md:text-h1">
+              ¡Compra confirmada!
+            </h1>
+            <p className="mx-auto mt-2 max-w-md text-foreground/80">
+              Tus entradas están emitidas y listas para presentarlas en la puerta.
+            </p>
           </div>
-        </div>
+          <p className="flex items-start justify-center gap-2 px-6 py-4 text-left text-label text-muted-foreground sm:items-center">
+            <Mail className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <span>
+              Te enviamos un correo con tus boletos (en desarrollo puedes revisarlo en Mailpit:{' '}
+              <span className="font-mono text-foreground">http://localhost:8025</span>).
+            </span>
+          </p>
+        </section>
 
-        {/* Order Details & Tickets Card */}
-        <div className="bg-card border border-card-border rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl">
-          <div className="flex flex-wrap items-center justify-between pb-4 border-b border-card-border gap-2">
-            <div>
-              <span className="text-xs uppercase font-bold text-muted-foreground tracking-wider">Código de Orden</span>
-              <p className="font-mono text-sm font-bold text-brand-light">{activeOrderId}</p>
+        {/* Orden y entradas */}
+        <section className="card p-5 sm:p-8" aria-labelledby="order-title">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="min-w-0">
+              <p className="text-label font-semibold text-muted-foreground">Código de orden</p>
+              <p id="order-title" className="mt-0.5 break-all font-mono text-body font-semibold text-foreground">
+                {activeOrderId}
+              </p>
             </div>
             {order && (
               <div className="text-right">
-                <span className="text-xs text-muted-foreground">Total Pagado:</span>
-                <p className="text-lg font-extrabold text-white">BOB {Number(order.total_amount).toFixed(2)}</p>
+                <p className="text-label font-semibold text-muted-foreground">Total pagado</p>
+                <p className="tabular font-display text-h3 font-bold leading-tight">{formatMoney(order.total_amount)}</p>
               </div>
             )}
           </div>
 
           {order && (
-            <div className="p-4 bg-background/50 rounded-xl border border-card-border/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-              <div className="space-y-1">
-                <h4 className="text-sm font-bold text-white">{order.event_title}</h4>
-                <div className="flex items-center space-x-3 text-muted-foreground">
-                  <span className="flex items-center space-x-1">
-                    <MapPin className="w-3.5 h-3.5 text-brand-light" />
-                    <span>Sector {order.sector_name}</span>
+            <div className="mt-5 flex flex-col gap-3 rounded-[14px] bg-canvas p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <p className="font-bold text-foreground">{order.event_title}</p>
+                <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-label text-muted-foreground">
+                  <span className="flex items-center gap-1.5">
+                    <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                    Sector {order.sector_name}
                   </span>
-                  <span className="flex items-center space-x-1">
-                    <Calendar className="w-3.5 h-3.5 text-brand-light" />
-                    <span>{new Date(order.created_at).toLocaleDateString('es-ES')}</span>
+                  <span className="flex items-center gap-1.5">
+                    <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                    Comprada el {formatDate(order.created_at)}
                   </span>
-                </div>
+                </p>
               </div>
-              <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-950 text-emerald-400 border border-emerald-700/50 self-start sm:self-center">
-                {order.status || 'PAGADA'}
-              </span>
+              <span className={`chip self-start sm:self-center ${status.className}`}>{status.label}</span>
             </div>
           )}
 
-          {/* Individual Issued Tickets */}
-          <div className="space-y-4 pt-2">
-            <h3 className="text-base font-bold text-white flex items-center space-x-2">
-              <TicketIcon className="w-4 h-4 text-brand-light" />
-              <span>Boletos Digitales Generados</span>
-            </h3>
-
-            {tickets.length > 0 ? (
-              <div className="space-y-3">
-                {tickets.map((t, idx) => (
-                  <div
-                    key={t.id || idx}
-                    className="p-4 rounded-xl bg-surface-elevated/40 border border-card-border flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-brand/40 transition-colors"
-                  >
-                    <div className="flex items-center space-x-3">
-                      <div className="w-10 h-10 rounded-lg bg-brand/10 border border-brand/30 flex items-center justify-center text-brand-light font-bold text-xs">
-                        #{idx + 1}
-                      </div>
-                      <div>
-                        <span className="block text-xs text-muted-foreground">Código de boleto</span>
-                        <span className="font-mono text-sm font-bold text-white tracking-wider">
-                          {t.ticket_code}
-                        </span>
-                      </div>
-                    </div>
-
-                    <button
-                      onClick={() => handleDownloadPdf(t)}
-                      disabled={downloadingId === t.id}
-                      className="inline-flex items-center justify-center space-x-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-bold rounded-xl shadow-md shadow-emerald-600/20 transition-all"
-                    >
-                      {downloadingId === t.id ? (
-                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      ) : (
-                        <Download className="w-4 h-4" />
-                      )}
-                      <span>Descargar Boleto PDF</span>
-                    </button>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="p-4 bg-background/50 rounded-xl text-center text-xs text-muted-foreground">
-                <p>Tus entradas fueron emitidas exitosamente en la base de datos.</p>
-                <p className="mt-1">Puedes verlas y descargarlas con QR en la sección Mis Entradas.</p>
-              </div>
+          <h2 className="mt-7 flex items-center gap-2 font-display text-h4 font-extrabold tracking-[-0.02em]">
+            Tus entradas
+            {tickets.length > 0 && (
+              <span className="chip h-7 bg-canvas px-2.5 font-sans text-label text-muted-foreground">{tickets.length}</span>
             )}
-          </div>
+          </h2>
 
-          {/* Navigation Action Buttons */}
-          <div className="pt-6 border-t border-card-border flex flex-col sm:flex-row items-center justify-between gap-3">
-            <Link
-              to="/my-tickets"
-              className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-6 py-3 bg-brand hover:bg-brand-hover text-white text-sm font-bold rounded-xl shadow-xl shadow-brand/20 transition-all"
-            >
-              <TicketIcon className="w-4 h-4" />
-              <span>Ir a Mis Entradas</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
+          {tickets.length > 0 ? (
+            <ul className="mt-4 space-y-3">
+              {tickets.map((t, idx) => (
+                <li
+                  key={t.id || idx}
+                  className="flex flex-col gap-4 rounded-[14px] border border-line p-4 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand">
+                      <TicketIcon className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <p className="text-label text-muted-foreground">Entrada {idx + 1}</p>
+                      <p className="font-mono font-semibold tracking-wide text-foreground">{t.ticket_code}</p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleDownloadPdf(t)}
+                    disabled={downloadingId === t.id}
+                    className="btn-secondary btn-sm"
+                  >
+                    {downloadingId === t.id ? <Spinner className="h-4 w-4" /> : <Download className="h-4 w-4" aria-hidden="true" />}
+                    Descargar PDF
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-4 rounded-[14px] bg-canvas p-4 text-sm text-muted-foreground">
+              Tus entradas se emitieron correctamente. Puedes verlas y descargarlas con su código QR en «Mis entradas».
+            </p>
+          )}
 
-            <Link
-              to="/"
-              className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-6 py-3 bg-card hover:bg-surface-elevated border border-card-border text-slate-300 hover:text-white text-sm font-semibold rounded-xl transition-colors"
-            >
-              <Compass className="w-4 h-4" />
-              <span>Volver a la Cartelera</span>
+          <div className="mt-7 flex flex-col gap-3 border-t border-line pt-6 sm:flex-row">
+            <Link to="/my-tickets" className="btn-primary">
+              <TicketIcon className="h-4 w-4" aria-hidden="true" />
+              Ir a mis entradas
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <Link to="/" className="btn-secondary">
+              <Compass className="h-4 w-4" aria-hidden="true" />
+              Volver a la cartelera
             </Link>
           </div>
-        </div>
+        </section>
       </div>
     </div>
   );

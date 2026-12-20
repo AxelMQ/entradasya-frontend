@@ -5,6 +5,8 @@ import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import ProtectedRoute from './components/guards/ProtectedRoute';
 import RoleGuard from './components/guards/RoleGuard';
+import BrowseGuard from './components/guards/BrowseGuard';
+import { Spinner } from './components/ui/Feedback';
 
 // Public Pages (eager)
 import BillboardPage from './pages/billboard/BillboardPage';
@@ -25,8 +27,8 @@ const CheckinScannerPage = lazy(() => import('./pages/porter/CheckinScannerPage'
 
 function PageFallback() {
   return (
-    <div className="flex items-center justify-center min-h-[50vh] text-sm text-muted-foreground">
-      Cargando...
+    <div className="flex min-h-[50vh] items-center justify-center">
+      <Spinner className="h-9 w-9 text-brand" label="Cargando página" />
     </div>
   );
 }
@@ -41,9 +43,23 @@ export default function App() {
           <main className="flex-1">
             <Suspense fallback={<PageFallback />}>
               <Routes>
-                {/* Public Routes */}
-                <Route path="/" element={<BillboardPage />} />
-                <Route path="/events/:id" element={<EventDetailPage />} />
+                {/* Public Routes (solo invitados y clientes ven la cartelera) */}
+                <Route
+                  path="/"
+                  element={
+                    <BrowseGuard>
+                      <BillboardPage />
+                    </BrowseGuard>
+                  }
+                />
+                <Route
+                  path="/events/:id"
+                  element={
+                    <BrowseGuard>
+                      <EventDetailPage />
+                    </BrowseGuard>
+                  }
+                />
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
 

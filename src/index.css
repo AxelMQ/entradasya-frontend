@@ -2,53 +2,170 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Tokens de DESIGN.md en canal RGB (ver tailwind.config.js). Tema claro único. */
+:root {
+  --canvas: 243 244 246;         /* #F3F4F6 lienzo */
+  --surface: 255 255 255;        /* #FFFFFF tarjetas, navbar, formularios */
+  --surface-sunken: 238 239 242; /* #EEEFF2 zonas hundidas dentro de una tarjeta */
+  --line: 227 228 232;           /* #E3E4E8 bordes y divisores */
+  --ink: 22 20 27;               /* #16141B tinta */
+  --ink-muted: 93 90 102;        /* #5D5A66 metadatos */
+
+  --brand: 217 50 22;            /* #D93216 rojo escenario */
+  --brand-deep: 185 39 14;       /* #B9270E */
+  --brand-soft: 255 232 225;     /* #FFE8E1 */
+  --spotlight: 255 200 61;       /* #FFC83D amarillo foco */
+  --spotlight-soft: 255 244 214; /* #FFF4D6 */
+
+  --success: 14 138 95;          /* #0E8A5F */
+  --success-deep: 11 110 76;     /* #0B6E4C */
+  --success-soft: 221 245 234;   /* #DDF5EA */
+  --warning: 180 83 9;           /* #B45309 */
+  --warning-deep: 146 64 14;     /* #92400E */
+  --warning-soft: 255 241 214;   /* #FFF1D6 */
+  --danger: 200 30 30;           /* #C81E1E */
+  --danger-deep: 165 24 24;      /* #A51818 */
+  --danger-soft: 253 228 228;    /* #FDE4E4 */
+  --sold-out: 85 82 92;          /* #55525C */
+  --sold-out-soft: 236 236 239;  /* #ECECEF */
+
+  color-scheme: light;
+}
+
 @layer base {
   body {
-    @apply bg-background text-foreground antialiased selection:bg-brand selection:text-white min-h-screen;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    @apply bg-background text-foreground font-sans antialiased min-h-screen;
+    font-size: 15px;
+    line-height: 1.5;
+    caret-color: rgb(var(--brand));
+  }
+
+  ::selection {
+    background: rgb(var(--brand) / 0.18);
+    color: rgb(var(--ink));
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  /* Foco visible consistente para teclado */
+  :focus-visible {
+    outline: 2px solid rgb(var(--brand));
+    outline-offset: 2px;
+  }
+
+  input, select, textarea {
+    accent-color: rgb(var(--brand));
+  }
+
+  a {
+    text-underline-offset: 3px;
   }
 }
 
-/* Custom laser animation for QR camera scanner */
+@layer components {
+  /* Contenedor de página de DESIGN.md: 1312px máx., 24px de margen (16px en móvil) */
+  .page-container {
+    @apply mx-auto w-full max-w-page px-4 sm:px-6;
+  }
+
+  /* Botones píldora */
+  .btn {
+    @apply inline-flex h-[46px] items-center justify-center gap-2 whitespace-nowrap rounded-full px-[22px] text-body font-bold
+      transition-[background-color,border-color,color,transform] duration-150 ease-out
+      active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40;
+  }
+  .btn-primary {
+    @apply btn bg-brand text-white hover:bg-brand-deep;
+  }
+  .btn-secondary {
+    @apply btn border border-line bg-surface text-foreground hover:border-foreground;
+  }
+  .btn-dark {
+    @apply btn bg-ink text-white hover:bg-ink/85;
+  }
+  .btn-sm {
+    @apply h-9 px-4 text-sm;
+  }
+
+  /* Tarjeta elevada */
+  .card {
+    @apply rounded-card bg-surface shadow-raised;
+  }
+  .card-interactive {
+    @apply card transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-lifted;
+  }
+
+  /* Chips de estado */
+  .chip {
+    @apply inline-flex h-[30px] items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-label font-bold;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .card-interactive:hover {
+    transform: none;
+  }
+}
+
+/* Entrada del texto del destacado */
+@keyframes hero-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Apertura de menús desplegables (Select) */
+@keyframes select-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Ícono del resultado del escaneo */
+@keyframes verdict-in {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Láser del escáner QR del portero */
 @keyframes scan-laser {
-  0% {
-    top: 5%;
-    opacity: 0.8;
-  }
-  50% {
-    top: 90%;
-    opacity: 1;
-  }
-  100% {
-    top: 5%;
-    opacity: 0.8;
-  }
+  0% { top: 5%; opacity: 0.8; }
+  50% { top: 90%; opacity: 1; }
+  100% { top: 5%; opacity: 0.8; }
 }
 
 .animate-scan-laser {
   animation: scan-laser 2.5s ease-in-out infinite;
 }
 
-/* Ticket stub tear line styling */
+/* Línea troquelada del talón de la entrada */
 .ticket-tear-line {
-  background-image: radial-gradient(circle at 10px 0, transparent 0, transparent 8px, #0F172A 9px);
+  background-image: radial-gradient(circle at 10px 0, transparent 0, transparent 8px, rgb(var(--surface)) 9px);
 }
 
-/* Smooth dark scrollbar */
+/* Scrollbar en la paleta clara */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
 }
-
 ::-webkit-scrollbar-track {
-  background: #030712;
+  background: rgb(var(--canvas));
 }
-
 ::-webkit-scrollbar-thumb {
-  background: #1E293B;
-  border-radius: 4px;
+  background: rgb(var(--line));
+  border: 2px solid rgb(var(--canvas));
+  border-radius: 999px;
 }
-
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: rgb(var(--ink-muted) / 0.5);
 }
